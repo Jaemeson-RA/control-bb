@@ -1,0 +1,8 @@
+name = "control-bb-sync"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[[kv_namespaces]]
+binding = "KV"
+id = "4d29b2d470fb4aba9bfdb7ec424206e3"

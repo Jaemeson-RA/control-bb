@@ -138,7 +138,7 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips button{border-radius:99px;padding:0 14px;min-height:40px}
 .chips button.on{background:var(--ink);color:var(--bg);font-weight:600}
-textarea,input[type=date],input[type=number],select{
+textarea,input[type=date],input[type=number],input[type=text],select{
   width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 12px;min-height:46px}
 textarea{min-height:72px;resize:vertical}
 label.row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0;font-size:15px}
@@ -203,6 +203,11 @@ es:{
   windowNote:'Un resultado negativo no cubre las relaciones de las últimas semanas: según el test, el período ventana va de unas semanas a 3 meses.',
   addPast:'Añadir una regla anterior', pastTitle:'Reglas anteriores', pastStart:'Primer día', pastLen:'Duración (días)', add:'Añadir', added:'Regla añadida ✓ Puedes añadir otra.', recorded:'Reglas registradas', del:'Borrar', delQ:'¿Borrar esta regla?',
   mkSex:'Relación', mkTest:'Test', mkNote:'Síntoma o nota',
+  sync:'Sincronización', syIntro:'Guarda una copia cifrada en línea para verla en otro dispositivo (por ejemplo, el de tu pareja) y no perder nada si cambias de teléfono. Sin el código, nadie puede leer los datos.',
+  syNew:'Activar y crear mi código', syJoin:'Usar un código existente', copy:'Copiar', syCodeHint:'Comparte este código solo con quien quieras que vea tus datos.',
+  syRo:'Solo lectura en este dispositivo', syNow:'Sincronizar ahora', syOff:'Desactivar en este dispositivo', syOffQ:'¿Desactivar la sincronización aquí? Los datos quedan en este dispositivo.',
+  syLast:'Última sincronización:', syNever:'Aún sin sincronizar.', syBusy:'Sincronizando…', syErr:'Sin conexión: se reintentará.', syUnknown:'Código desconocido. Revísalo.',
+  syReplaceQ:'Los datos de este dispositivo se reemplazarán por los del código. ¿Continuar?', roMsg:'Este dispositivo está en solo lectura.', roBanner:'Solo lectura · datos sincronizados', data:'Copia de seguridad',
   settings:'Ajustes', defCycle:'Duración habitual del ciclo', defPeriod:'Duración habitual de la regla', defHint:'Se usan mientras no haya suficientes ciclos registrados.',
   lang:'Idioma', exportB:'Exportar mis datos', importB:'Importar una copia', eraseB:'Borrar todo',
   eraseQ:'¿Borrar todos los datos de Control BB? No se puede deshacer.', importOk:'Datos importados.', importKo:'Archivo no válido.'
@@ -243,6 +248,11 @@ fr:{
   windowNote:'Un résultat négatif ne couvre pas les rapports des dernières semaines : selon le test, la fenêtre sérologique va de quelques semaines à 3 mois.',
   addPast:'Ajouter des règles passées', pastTitle:'Règles passées', pastStart:'Premier jour', pastLen:'Durée (jours)', add:'Ajouter', added:'Règles ajoutées ✓ Tu peux en ajouter d\'autres.', recorded:'Règles enregistrées', del:'Effacer', delQ:'Effacer ces règles ?',
   mkSex:'Rapport', mkTest:'Test', mkNote:'Symptôme ou note',
+  sync:'Synchronisation', syIntro:"Garde une copie chiffrée en ligne pour la voir sur un autre appareil (celui de ton partenaire, par exemple) et ne rien perdre si tu changes de téléphone. Sans le code, personne ne peut lire les données.",
+  syNew:'Activer et créer mon code', syJoin:'Utiliser un code existant', copy:'Copier', syCodeHint:'Ne partage ce code qu\'avec la personne qui doit voir tes données.',
+  syRo:'Lecture seule sur cet appareil', syNow:'Synchroniser maintenant', syOff:'Désactiver sur cet appareil', syOffQ:'Désactiver la synchronisation ici ? Les données restent sur cet appareil.',
+  syLast:'Dernière synchronisation :', syNever:'Pas encore synchronisé.', syBusy:'Synchronisation…', syErr:'Hors connexion : nouvel essai plus tard.', syUnknown:'Code inconnu. Vérifie-le.',
+  syReplaceQ:'Les données de cet appareil seront remplacées par celles du code. Continuer ?', roMsg:'Cet appareil est en lecture seule.', roBanner:'Lecture seule · données synchronisées', data:'Sauvegarde',
   settings:'Réglages', defCycle:'Durée habituelle du cycle', defPeriod:'Durée habituelle des règles', defHint:"Utilisées tant qu'il n'y a pas assez de cycles enregistrés.",
   lang:'Langue', exportB:'Exporter mes données', importB:'Importer une sauvegarde', eraseB:'Tout effacer',
   eraseQ:'Effacer toutes les données de Control BB ? Action irréversible.', importOk:'Données importées.', importKo:'Fichier non valide.'
@@ -256,7 +266,10 @@ function load(){
   return blank();
 }
 let S=load();
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+const SK='cbb-sync';
+let Y=null; try{Y=JSON.parse(localStorage.getItem(SK)||'null');}catch(e){}   // {code, ro, last}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+const save=()=>{ if(!(Y&&Y.ro)) S.rev=Date.now(); store(); schedulePush(); };
 const t=()=>TXT[S.set.lang]||TXT.es;
 
 /* Dates = nombre de jours depuis 1970 (pas de souci de fuseau) */
@@ -338,7 +351,7 @@ function render(){
   document.documentElement.lang=S.set.lang;
   const L=t();
   if(!view){const d=new Date();view={y:d.getFullYear(),m:d.getMonth()};}
-  $('#app').innerHTML=(M.has?hero(L):onboard(L))+calendar(L)+(M.has?stats(L):'')+testsCard(L)+about(L);
+  $('#app').innerHTML=(Y&&Y.ro?`<p class="note" style="text-align:center;margin:2px 0 0">${L.roBanner}</p>`:'')+(M.has?hero(L):onboard(L))+calendar(L)+(M.has?stats(L):'')+testsCard(L)+about(L);
 }
 
 function onboard(L){
@@ -492,12 +505,23 @@ function daySheet(){
   const nf=$('#noteField'); if(nf) nf.value=e.note||'';
 }
 function setSheet(){
-  const L=t();
+  const L=t(), ro=Y&&Y.ro?'disabled':'';
   $('#setSheet').innerHTML=`<div class="grab"></div><h3>${L.settings}</h3>
-    <label class="row">${L.defCycle}<input type="number" id="setCycle" inputmode="numeric" min="20" max="45" value="${S.set.cycle}"></label>
-    <label class="row">${L.defPeriod}<input type="number" id="setPeriod" inputmode="numeric" min="2" max="10" value="${S.set.period}"></label>
+    <label class="row">${L.defCycle}<input type="number" id="setCycle" inputmode="numeric" min="20" max="45" value="${S.set.cycle}" ${ro}></label>
+    <label class="row">${L.defPeriod}<input type="number" id="setPeriod" inputmode="numeric" min="2" max="10" value="${S.set.period}" ${ro}></label>
     <p class="note">${L.defHint}</p>
     <label class="row">${L.lang}<select id="setLang"><option value="es"${S.set.lang==='es'?' selected':''}>Español</option><option value="fr"${S.set.lang==='fr'?' selected':''}>Français</option></select></label>
+    <h4>${L.sync}</h4>
+    ${Y?`<div style="display:flex;gap:8px"><input type="text" readonly value="${Y.code}" style="font-family:ui-monospace,monospace;font-size:14px;text-align:center"><button class="btn ghost" id="syncCopy" style="width:auto;min-height:46px">${L.copy}</button></div>
+      <p class="note" style="margin-top:8px">${L.syCodeHint}</p>
+      <label class="row">${L.syRo}<input type="checkbox" id="syncRo" ${Y.ro?'checked':''} style="width:24px;height:24px;min-height:24px"></label>
+      <p class="note" id="syncStatus">${syncLabel()}</p>
+      <div class="stack"><button class="btn ghost" id="syncNow">${L.syNow}</button><button class="btn danger" id="syncOff">${L.syOff}</button></div>`
+    :`<p class="note">${L.syIntro}</p>
+      <div class="stack"><button class="btn ghost" id="syncNew">${L.syNew}</button>
+      <input type="text" id="syncCode" placeholder="XXXX-XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off" spellcheck="false" style="text-align:center;font-family:ui-monospace,monospace">
+      <button class="btn ghost" id="syncJoin">${L.syJoin}</button></div>`}
+    <h4>${L.data}</h4>
     <div class="stack">
       <button class="btn ghost" id="exportBtn">${L.exportB}</button>
       <button class="btn ghost" id="importBtn">${L.importB}</button>
@@ -523,10 +547,93 @@ function closeAll(){
   render();
 }
 
+/* ---------- Synchronisation chiffrée (AES-GCM, clé dérivée du code ; le serveur ne voit rien en clair) ---------- */
+const SYNC_URL='https://control-bb-sync.jaemeson-dieu.workers.dev/d/';
+let syncKeys=null, pushTimer=null, syncState='';
+const saveY=()=>{try{Y?localStorage.setItem(SK,JSON.stringify(Y)):localStorage.removeItem(SK);}catch(e){}};
+const normCode=c=>c.replace(/[^A-Za-z0-9]/g,'').toUpperCase();
+const fmtCode=c=>normCode(c).replace(/(.{4})(?=.)/g,'$1-');
+function newCode(){const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789',r=crypto.getRandomValues(new Uint8Array(16));let c='';for(let i=0;i<16;i++)c+=A[r[i]%A.length];return fmtCode(c);}
+async function getKeys(){
+  if(syncKeys&&syncKeys.code===Y.code) return syncKeys;
+  const enc=new TextEncoder();
+  const base=await crypto.subtle.importKey('raw',enc.encode(normCode(Y.code)),'PBKDF2',false,['deriveBits']);
+  const bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode('control-bb-sync-v1'),iterations:200000,hash:'SHA-256'},base,512));
+  const key=await crypto.subtle.importKey('raw',bits.slice(0,32),'AES-GCM',false,['encrypt','decrypt']);
+  syncKeys={code:Y.code,key,id:Array.from(bits.slice(32),b=>b.toString(16).padStart(2,'0')).join('')};
+  return syncKeys;
+}
+const toB64=u=>{let x='';for(let i=0;i<u.length;i++)x+=String.fromCharCode(u[i]);return btoa(x);};
+const fromB64=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
+function syncLabel(){
+  const L=t();
+  if(syncState==='err') return L.syErr;
+  if(syncState==='busy') return L.syBusy;
+  return Y&&Y.last?L.syLast+' '+new Date(Y.last).toLocaleString(S.set.lang,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):L.syNever;
+}
+function setSync(st){syncState=st;const el=$('#syncStatus');if(el)el.textContent=syncLabel();}
+async function push(){
+  pushTimer=null;
+  if(!Y||Y.ro) return;
+  try{
+    setSync('busy');
+    const k=await getKeys(), iv=crypto.getRandomValues(new Uint8Array(12));
+    const plain=new TextEncoder().encode(JSON.stringify({days:S.days,set:{cycle:S.set.cycle,period:S.set.period}}));
+    const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k.key,plain));
+    if(!S.rev){S.rev=Date.now();store();}
+    const r=await fetch(SYNC_URL+k.id,{method:'PUT',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({rev:S.rev,iv:toB64(iv),ct:toB64(ct)})});
+    if(!r.ok) throw 0;
+    Y.last=Date.now(); saveY(); setSync('');
+  }catch(e){setSync('err');}
+}
+function schedulePush(){ if(!Y||Y.ro) return; clearTimeout(pushTimer); pushTimer=setTimeout(push,2500); }
+async function pull(force){
+  if(!Y) return 'off';
+  try{
+    setSync('busy');
+    const k=await getKeys();
+    const r=await fetch(SYNC_URL+k.id,{cache:'no-store'});
+    if(r.status===404){ setSync(''); if(!Y.ro&&!force) await push(); return 'empty'; }
+    if(!r.ok) throw 0;
+    const j=await r.json(), mine=S.rev||0;
+    if(force||(Y.ro&&j.rev!==mine)||j.rev>mine){
+      const pt=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:fromB64(j.iv)},k.key,fromB64(j.ct))));
+      S.days=pt.days||{};
+      if(pt.set){S.set.cycle=clamp(Number(pt.set.cycle)||28,20,45);S.set.period=clamp(Number(pt.set.period)||5,2,10);}
+      S.rev=j.rev; store();
+      if(openDay==null) render();
+    }else if(j.rev<mine){ await push(); return 'ok'; }
+    Y.last=Date.now(); saveY(); setSync(''); return 'ok';
+  }catch(e){setSync('err');return 'err';}
+}
+async function syncNew(){
+  Y={code:newCode(),ro:false}; saveY(); S.rev=Date.now(); store();
+  await push(); setSheet();
+}
+async function syncJoin(){
+  const L=t(), c=normCode($('#syncCode').value);
+  if(c.length<12) return alert(L.syUnknown);
+  if(Object.keys(S.days).length&&!confirm(L.syReplaceQ)) return;
+  Y={code:fmtCode(c),ro:true}; syncKeys=null;
+  const r=await pull(true);
+  if(r!=='ok'){ Y=null; syncKeys=null; syncState=''; return alert(r==='empty'?L.syUnknown:L.syErr); }
+  saveY(); view=null; setSheet(); render();
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){ if(pushTimer){clearTimeout(pushTimer);push();} }
+  else pull();
+});
+
 /* ---------- Événements ---------- */
 document.addEventListener('click',ev=>{
   const el=ev.target.closest('button,[data-close]'); if(!el) return;
   if(el.hasAttribute('data-close')) return closeAll();
+  if(Y&&Y.ro&&(el.dataset.flow!==undefined||el.dataset.sy||el.dataset.test||el.dataset.delper||['pastAdd','startBtn','eraseBtn','importBtn'].includes(el.id))) return alert(t().roMsg);
+  if(el.id==='syncNew') return syncNew();
+  if(el.id==='syncJoin') return syncJoin();
+  if(el.id==='syncNow') return pull().then(()=>setSync(syncState));
+  if(el.id==='syncOff'){ if(confirm(t().syOffQ)){Y=null;syncKeys=null;saveY();setSheet();render();} return; }
+  if(el.id==='syncCopy'){ if(navigator.clipboard) navigator.clipboard.writeText(Y.code).then(()=>{el.textContent='✓';}).catch(()=>{}); return; }
   if(el.dataset.nav){
     let m=view.m+Number(el.dataset.nav), y=view.y;
     if(m<0){m=11;y--;} if(m>11){m=0;y++;}
@@ -575,7 +682,7 @@ document.addEventListener('click',ev=>{
   if(el.id==='eraseBtn'){ if(confirm(t().eraseQ)){const lang=S.set.lang;S=blank();S.set.lang=lang;save();closeAll();} return; }
 });
 function keepNote(){
-  const nf=$('#noteField'); if(!nf||openDay==null) return;
+  const nf=$('#noteField'); if(!nf||openDay==null||(Y&&Y.ro)) return;
   const v=nf.value.trim(); if(v||S.days[toKey(openDay)]) entry(openDay,true).note=v;
   const tf=$('#tempField');
   if(tf){
@@ -588,6 +695,7 @@ document.addEventListener('change',ev=>{
   const el=ev.target;
   if(el.id==='setCycle'){S.set.cycle=clamp(Math.round(Number(el.value))||28,20,45);el.value=S.set.cycle;save();}
   if(el.id==='setPeriod'){S.set.period=clamp(Math.round(Number(el.value))||5,2,10);el.value=S.set.period;save();}
+  if(el.id==='syncRo'&&Y){Y.ro=el.checked;saveY();setSheet();render();}
   if(el.id==='setLang'){S.set.lang=el.value;save();setSheet();render();}
   if(el.id==='importFile'&&el.files[0]){
     const r=new FileReader();
@@ -616,6 +724,7 @@ document.addEventListener('change',ev=>{
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll();});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&openDay==null&&!$('#setWrap').classList.contains('open'))render();});
 render();
+if(Y) pull();
 if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{});
 </script>
