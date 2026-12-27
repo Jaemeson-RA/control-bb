@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Luna">
+<meta name="theme-color" content="#fbf6f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#17131a" media="(prefers-color-scheme: dark)">
+<title>Luna</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-180.png">
+<style>
+:root{
+  --bg:#fbf6f4;--card:#fff;--ink:#2b2030;--muted:#7a6f80;--line:#eee3e6;
+  --rose:#d6456b;--rose-soft:#fbe1e8;
+  --amber:#e07f00;--amber-soft:#fddfae;--amber-pale:#fdf3dc;
+  --green:#2a8f63;--green-soft:#e2f3e9;
+  --grey-soft:#efeaf0;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#17131a;--card:#221c26;--ink:#f3ecf2;--muted:#a99fae;--line:#352c3a;
+    --rose:#f0688c;--rose-soft:#4a2231;
+    --amber:#f5a742;--amber-soft:#5a3f14;--amber-pale:#33290f;
+    --green:#5cc795;--green-soft:#173326;
+    --grey-soft:#2c2531;
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  padding:env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + 24px);
+  overscroll-behavior-y:none;
+}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+main{max-width:480px;margin:0 auto;padding:0 16px}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 0 6px}
+h1{font-size:22px;margin:0;letter-spacing:-.01em;font-weight:700}
+h1 span{color:var(--rose)}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px;font-weight:600}
+.icon-btn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--muted)}
+.icon-btn:active{background:var(--grey-soft)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin:12px 0}
+.btn{display:block;width:100%;min-height:48px;border-radius:14px;background:var(--rose);color:#fff;font-weight:600;padding:0 16px}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:var(--grey-soft);color:var(--ink)}
+.btn.danger{background:none;color:var(--rose);border:1px solid var(--line)}
+
+/* Hero */
+.hero{display:flex;gap:16px;align-items:center}
+.ring{flex:0 0 132px;width:132px;height:132px;position:relative}
+.ring svg{width:100%;height:100%;display:block}
+.ring .mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring .mid small{color:var(--muted);font-size:12px;display:block}
+.ring .mid b{font-size:34px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
+.hero-txt{flex:1;min-width:0}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:5px 11px;font-size:13px;font-weight:600}
+.chip i{width:8px;height:8px;border-radius:50%;background:currentColor}
+.chip.period,.chip.ppred{background:var(--rose-soft);color:var(--rose)}
+.chip.high,.chip.ovu{background:var(--amber-soft);color:var(--ink)}
+.chip.high i,.chip.ovu i,.chip.mid i{color:var(--amber)}
+.chip.mid{background:var(--amber-pale);color:var(--ink)}
+.chip.low{background:var(--green-soft);color:var(--green)}
+.chip.late{background:var(--grey-soft);color:var(--ink)}
+.hero-txt p{margin:8px 0 0;font-size:14px;color:var(--muted)}
+.hero-txt .next{color:var(--ink);font-weight:600;font-size:15px;margin-top:10px}
+.hero .btn{margin-top:12px;min-height:44px}
+
+/* Calendrier */
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.cal-head b{font-size:17px;display:block}
+.cal-head b::first-letter,.sheet h3::first-letter{text-transform:uppercase}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.dow{font-size:11px;color:var(--muted);text-align:center;padding:4px 0;text-transform:uppercase}
+.day{aspect-ratio:1;border-radius:12px;display:grid;place-items:center;font-size:15px;position:relative;font-variant-numeric:tabular-nums;border:2px solid transparent}
+.day:active{transform:scale(.94)}
+.day.s-period{background:var(--rose);color:#fff;font-weight:700}
+.day.s-ppred{border:2px dashed var(--rose);color:var(--rose);font-weight:600}
+.day.s-high{background:var(--amber-soft)}
+.day.s-ovu{background:var(--amber);color:#fff;font-weight:700}
+.day.s-mid{background:var(--amber-pale)}
+.day.s-low{background:var(--green-soft)}
+.day.s-late{background:var(--grey-soft)}
+.day.today{border-color:var(--ink)}
+.day.s-ppred.today{border-style:solid}
+.day .mk{position:absolute;bottom:1px;left:0;right:0;text-align:center;font-size:8px;line-height:1.2;letter-spacing:1px;opacity:.85;font-weight:400}
+.seg.three{grid-template-columns:repeat(3,1fr)}
+.trow{display:grid;grid-template-columns:70px 1fr;gap:8px;align-items:center;margin-bottom:6px;font-size:15px;font-weight:600}
+.seg button.on.neg{background:var(--green);color:#fff}
+.seg button.on.pend{background:var(--ink);color:var(--bg)}
+.tlist{list-style:none;margin:0;padding:0;font-size:14px}
+.tlist li{padding:9px 0;border-top:1px solid var(--line)}
+.tlist li:first-child{border-top:0;padding-top:0}
+.tlist small{color:var(--muted);display:block}
+.tag{display:inline-block;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:600;margin:4px 6px 0 0;background:var(--grey-soft)}
+.tag.neg{background:var(--green-soft);color:var(--green)}
+.tag.pos{background:var(--rose-soft);color:var(--rose)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:14px;font-size:12px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:14px;height:14px;border-radius:5px;display:inline-block}
+
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.stats div{background:var(--bg);border-radius:14px;padding:12px 4px}
+.stats b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.stats small{font-size:12px;color:var(--muted)}
+.hist{list-style:none;margin:14px 0 0;padding:0;font-size:14px}
+.hist li{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)}
+.hist li span:last-child{color:var(--muted);font-variant-numeric:tabular-nums}
+.warn{font-size:13px;background:var(--amber-pale);border-radius:12px;padding:10px 12px;margin-top:12px}
+.note{font-size:13px;color:var(--muted);margin:0}
+.note b{color:var(--ink)}
+
+/* Feuille */
+.back{position:fixed;inset:0;background:rgba(20,10,20,.45);opacity:0;pointer-events:none;transition:opacity .2s;z-index:10}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:11;background:var(--card);border-radius:24px 24px 0 0;
+  padding:10px 18px calc(env(safe-area-inset-bottom) + 18px);max-width:480px;margin:0 auto;max-height:88dvh;overflow:auto;
+  transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);overscroll-behavior:contain}
+.open>.back{opacity:1;pointer-events:auto}
+.open>.sheet{transform:none}
+.grab{width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 12px}
+.sheet h3{margin:0 0 6px;font-size:19px}
+.sheet h4{margin:18px 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.seg button,.chips button{min-height:44px;border-radius:12px;background:var(--grey-soft);font-size:14px;padding:0 10px}
+.seg button.on{background:var(--rose);color:#fff;font-weight:600}
+.seg button:disabled{opacity:.4}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border-radius:99px;padding:0 14px;min-height:40px}
+.chips button.on{background:var(--ink);color:var(--bg);font-weight:600}
+textarea,input[type=date],input[type=number],select{
+  width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 12px;min-height:46px}
+textarea{min-height:72px;resize:vertical}
+label.row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0;font-size:15px}
+label.row input,label.row select{width:110px;text-align:center}
+.sheet .btn{margin-top:14px}
+.stack{display:grid;gap:8px;margin-top:8px}
+@media (prefers-reduced-motion: reduce){.sheet,.back{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Luna<span>.</span></h1>
+    <button class="icon-btn" id="openSet" aria-label="Ajustes">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+    </button>
+  </header>
+  <div id="app"></div>
+</main>
+
+<div id="dayWrap"><div class="back" data-close></div><div class="sheet" id="daySheet" role="dialog" aria-modal="true"></div></div>
+<div id="setWrap"><div class="back" data-close></div><div class="sheet" id="setSheet" role="dialog" aria-modal="true"></div></div>
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+
+<script>
+'use strict';
+/* ---------- Textes ---------- */
+const TXT = {
+es:{
+  day:'Día', ofCycle:'del ciclo', log:'Registrar hoy',
+  st:{period:'Regla', ppred:'Regla prevista', ovu:'Ovulación estimada', high:'Fertilidad alta', mid:'Fertilidad posible', low:'Fertilidad baja', late:'Retraso'},
+  ex:{
+    period:'Día de regla registrado.',
+    ppred:'Según tus ciclos, la regla debería llegar este día.',
+    ovu:'Día de máxima fertilidad: embarazo muy probable sin protección.',
+    high:'Ventana fértil: embarazo probable sin protección.',
+    mid:'Margen de seguridad alrededor de la ventana fértil: el embarazo es posible.',
+    low:'Embarazo poco probable, pero no imposible.',
+    late:'La regla ya debería haber llegado.'},
+  nextIn:n=>n===0?'La regla se espera hoy':n===1?'Próxima regla: mañana':`Próxima regla en ${n} días`,
+  lateBy:n=>n===1?'1 día de retraso':`${n} días de retraso`,
+  fertIn:n=>n===1?'Ventana fértil: empieza mañana':`Ventana fértil en ${n} días`,
+  welcome:'Hola 👋', welcomeP:'Para empezar, indica el primer día de tu última regla. Después podrás completar los meses anteriores tocando los días del calendario: cuantos más ciclos registres, mejores serán las estimaciones.',
+  lastPeriod:'Primer día de tu última regla', start:'Empezar',
+  cal:'Calendario', stats:'Tus ciclos', avgCycle:'ciclo medio', avgPeriod:'días de regla', range:'variación',
+  days:'días', noHist:'Registra al menos dos reglas para ver tus estadísticas.',
+  cycleFrom:'Ciclo del', irregular:'Tus ciclos varían bastante: las estimaciones son menos fiables.',
+  estimated:'Estimación basada en los valores por defecto: se afinará con tus próximos registros.',
+  about:'Cómo leer los colores',
+  disclaimer:'Luna estima con el <b>método del calendario</b>, a partir de tus ciclos anteriores. La ovulación puede adelantarse o atrasarse (estrés, viaje, enfermedad): los días de «fertilidad baja» <b>no son días sin riesgo</b>. Usada sola, esta estimación no es un anticonceptivo fiable y no protege de las ITS. Si quieren evitar un embarazo, combínenla con otro método.',
+  privacy:'Tus datos se guardan solo en este teléfono. Nada se envía a internet.',
+  flow:'Sangrado', flows:['Nada','Leve','Medio','Fuerte'], symptoms:'Síntomas', sex:'Relaciones', noteL:'Nota', notePh:'Algo que quieras recordar…',
+  future:'No se puede registrar un día futuro.', done:'Listo',
+  sy:{cramps:'Cólicos',headache:'Dolor de cabeza',breasts:'Senos sensibles',bloating:'Hinchazón',acne:'Acné',tired:'Cansancio',cravings:'Antojos',low:'Ánimo bajo',irritable:'Irritable',mucus:'Flujo elástico'},
+  sx:{sexp:'Con protección',sexu:'Sin protección'},
+  tests:'Tests de ITS', tn:{hiv:'VIH',syph:'Sífilis'}, tr:{neg:'Negativo',pos:'Positivo',pend:'Pendiente'},
+  lastTest:'Último test', ago:n=>n===0?'hoy':n===1?'ayer':`hace ${n} días`,
+  noTest:'Ningún test registrado. Toca el día del test en el calendario para añadirlo.',
+  windowNote:'Un resultado negativo no cubre las relaciones de las últimas semanas: según el test, el período ventana va de unas semanas a 3 meses.',
+  mkSex:'Relación', mkTest:'Test', mkNote:'Síntoma o nota',
+  settings:'Ajustes', defCycle:'Duración habitual del ciclo', defPeriod:'Duración habitual de la regla', defHint:'Se usan mientras no haya suficientes ciclos registrados.',
+  lang:'Idioma', exportB:'Exportar mis datos', importB:'Importar una copia', eraseB:'Borrar todo',
+  eraseQ:'¿Borrar todos los datos de Luna? No se puede deshacer.', importOk:'Datos importados.', importKo:'Archivo no válido.'
+},
+fr:{
+  day:'Jour', ofCycle:'du cycle', log:"Noter aujourd'hui",
+  st:{period:'Règles', ppred:'Règles prévues', ovu:'Ovulation estimée', high:'Fertilité élevée', mid:'Fertilité possible', low:'Fertilité faible', late:'Retard'},
+  ex:{
+    period:'Jour de règles enregistré.',
+    ppred:"D'après tes cycles, les règles devraient arriver ce jour-là.",
+    ovu:'Jour le plus fertile : grossesse très probable sans protection.',
+    high:'Fenêtre fertile : grossesse probable sans protection.',
+    mid:'Marge de sécurité autour de la fenêtre fertile : une grossesse reste possible.',
+    low:'Grossesse peu probable, mais pas impossible.',
+    late:'Les règles auraient déjà dû arriver.'},
+  nextIn:n=>n===0?"Règles attendues aujourd'hui":n===1?'Prochaines règles : demain':`Prochaines règles dans ${n} jours`,
+  lateBy:n=>n===1?'1 jour de retard':`${n} jours de retard`,
+  fertIn:n=>n===1?'Fenêtre fertile : commence demain':`Fenêtre fertile dans ${n} jours`,
+  welcome:'Bonjour 👋', welcomeP:"Pour commencer, indique le premier jour de tes dernières règles. Tu pourras ensuite compléter les mois précédents en touchant les jours du calendrier : plus il y a de cycles, meilleures sont les estimations.",
+  lastPeriod:'Premier jour de tes dernières règles', start:'Commencer',
+  cal:'Calendrier', stats:'Tes cycles', avgCycle:'cycle moyen', avgPeriod:'jours de règles', range:'variation',
+  days:'jours', noHist:'Enregistre au moins deux règles pour voir tes statistiques.',
+  cycleFrom:'Cycle du', irregular:'Tes cycles varient beaucoup : les estimations sont moins fiables.',
+  estimated:"Estimation fondée sur les valeurs par défaut : elle s'affinera avec tes prochaines saisies.",
+  about:'Lire les couleurs',
+  disclaimer:"Luna estime avec la <b>méthode du calendrier</b>, à partir de tes cycles passés. L'ovulation peut avancer ou reculer (stress, voyage, maladie) : les jours de « fertilité faible » <b>ne sont pas des jours sans risque</b>. Utilisée seule, cette estimation n'est pas une contraception fiable et ne protège pas des IST. Pour éviter une grossesse, combinez-la avec une autre méthode.",
+  privacy:"Tes données restent sur ce téléphone. Rien n'est envoyé sur internet.",
+  flow:'Saignement', flows:['Rien','Léger','Moyen','Fort'], symptoms:'Symptômes', sex:'Rapports', noteL:'Note', notePh:'Quelque chose à retenir…',
+  future:"Impossible d'enregistrer un jour à venir.", done:'OK',
+  sy:{cramps:'Crampes',headache:'Mal de tête',breasts:'Seins sensibles',bloating:'Ballonnements',acne:'Acné',tired:'Fatigue',cravings:'Fringales',low:'Moral bas',irritable:'Irritable',mucus:'Glaire filante'},
+  sx:{sexp:'Avec protection',sexu:'Sans protection'},
+  tests:'Dépistages IST', tn:{hiv:'VIH',syph:'Syphilis'}, tr:{neg:'Négatif',pos:'Positif',pend:'En attente'},
+  lastTest:'Dernier test', ago:n=>n===0?"aujourd'hui":n===1?'hier':`il y a ${n} jours`,
+  noTest:'Aucun test enregistré. Touche le jour du test dans le calendrier pour l\'ajouter.',
+  windowNote:'Un résultat négatif ne couvre pas les rapports des dernières semaines : selon le test, la fenêtre sérologique va de quelques semaines à 3 mois.',
+  mkSex:'Rapport', mkTest:'Test', mkNote:'Symptôme ou note',
+  settings:'Réglages', defCycle:'Durée habituelle du cycle', defPeriod:'Durée habituelle des règles', defHint:"Utilisées tant qu'il n'y a pas assez de cycles enregistrés.",
+  lang:'Langue', exportB:'Exporter mes données', importB:'Importer une sauvegarde', eraseB:'Tout effacer',
+  eraseQ:'Effacer toutes les données de Luna ? Action irréversible.', importOk:'Données importées.', importKo:'Fichier non valide.'
+}};
+
+/* ---------- Données ---------- */
+const KEY='luna-v1';
+const blank=()=>({days:{},set:{cycle:28,period:5,lang:'es'}});
+function load(){
+  try{const o=JSON.parse(localStorage.getItem(KEY)); if(o&&o.days&&o.set) return o;}catch(e){}
+  return blank();
+}
+let S=load();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+const t=()=>TXT[S.set.lang]||TXT.es;
+
+/* Dates = nombre de jours depuis 1970 (pas de souci de fuseau) */
+const toNum=s=>{const [y,m,d]=s.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5);};
+const toKey=n=>new Date(n*864e5).toISOString().slice(0,10);
+const todayNum=()=>{const d=new Date();return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);};
+const fmt=(n,o)=>new Intl.DateTimeFormat(S.set.lang,Object.assign({timeZone:'UTC'},o)).format(new Date(n*864e5));
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+
+/* ---------- Modèle ---------- */
+let M=null;
+function model(){
+  const T=todayNum();
+  const fl=Object.keys(S.days).filter(k=>S.days[k].flow>0).map(toNum).sort((a,b)=>a-b);
+  const per=[];
+  for(const n of fl){
+    const c=per[per.length-1];
+    if(!c || (n-c.start>=15 && n-c.end>2)) per.push({start:n,end:n});
+    else if(n-c.end<=2) c.end=n;          // sinon : saignement isolé en cours de cycle, ignoré
+  }
+  const starts=per.map(p=>p.start);
+  const lens=[];
+  for(let i=1;i<starts.length;i++){const d=starts[i]-starts[i-1]; if(d<=60) lens.push({from:starts[i-1],len:d});}
+  const recent=lens.slice(-8).map(x=>x.len);
+  const avg=recent.length?Math.round(mean(recent)):S.set.cycle;
+  const done=per.filter(p=>p.end<T-1).slice(-6).map(p=>p.end-p.start+1);
+  const plen=done.length?Math.round(mean(done)):S.set.period;
+  const short=recent.length>=3?Math.min(...recent):avg-2;
+  const long=recent.length>=3?Math.max(...recent):avg+2;
+  const m={T,per,starts,lens,recent,avg,plen,short,long,has:starts.length>0};
+  if(m.has){
+    m.L=starts[starts.length-1];
+    m.due=m.L+avg;
+    m.P0=Math.max(m.due,T);
+    m.bounds=starts.slice();
+    for(let k=0;k<18;k++) m.bounds.push(m.P0+k*avg);
+  }
+  return m;
+}
+function status(n){
+  const d=S.days[toKey(n)];
+  if(d&&d.flow>0) return {type:'period'};
+  if(!M.has||n<M.starts[0]) return null;
+  const b=M.bounds;
+  let i=b.length-2;
+  for(let j=0;j<b.length-1;j++){ if(n<b[j+1]){i=j;break;} }
+  if(n>=b[b.length-1]) return null;
+  const cs=b[i], last=i===M.starts.length-1;
+  const ce=last?M.due:b[i+1];
+  const cd=n-cs+1;
+  if(i>=M.starts.length && n<cs+M.plen) return {type:'ppred',cd};
+  if(last && n>=M.due) return {type:'late',cd};
+  const ov=ce-14;
+  if(n===ov) return {type:'ovu',cd,ov};
+  if(n>=ov-5&&n<=ov+1) return {type:'high',cd,ov};
+  if(cd>=M.short-18&&cd<=M.long-11) return {type:'mid',cd,ov};
+  return {type:'low',cd,ov};
+}
+
+/* ---------- Rendu ---------- */
+const $=s=>document.querySelector(s);
+let view=null, openDay=null;
+
+function render(){
+  M=model();
+  document.documentElement.lang=S.set.lang;
+  const L=t();
+  if(!view){const d=new Date();view={y:d.getFullYear(),m:d.getMonth()};}
+  $('#app').innerHTML=(M.has?hero(L):onboard(L))+calendar(L)+(M.has?stats(L):'')+testsCard(L)+about(L);
+}
+
+function onboard(L){
+  return `<section class="card">
+    <h1 style="font-size:20px">${L.welcome}</h1>
+    <p class="note" style="margin:8px 0 14px">${L.welcomeP}</p>
+    <label for="firstDate" style="font-size:14px;font-weight:600;display:block;margin-bottom:6px">${L.lastPeriod}</label>
+    <input type="date" id="firstDate" max="${toKey(M.T)}" value="${toKey(M.T)}">
+    <button class="btn" id="startBtn" style="margin-top:12px">${L.start}</button>
+  </section>`;
+}
+
+function arc(a,b,color,w){
+  const r=84,C=2*Math.PI*r;a=clamp(a,0,1);b=clamp(b,0,1);
+  if(b<=a) return '';
+  return `<circle cx="100" cy="100" r="${r}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round"
+    stroke-dasharray="${((b-a)*C).toFixed(1)} ${C.toFixed(1)}" stroke-dashoffset="${(-a*C).toFixed(1)}" transform="rotate(-90 100 100)"/>`;
+}
+function hero(L){
+  const T=M.T, st=status(T)||{type:'low'};
+  const cd=T-M.L+1, len=M.avg, ovI=len-14;
+  const f=clamp((cd-.5)/len,0,1), ang=f*2*Math.PI-Math.PI/2;
+  const mx=(100+84*Math.cos(ang)).toFixed(1), my=(100+84*Math.sin(ang)).toFixed(1);
+  const lateN=T-M.due;
+  let next = lateN>=1 ? L.lateBy(lateN) : L.nextIn(M.P0-T);
+  let extra='';
+  if(st.type==='low'||st.type==='period'){
+    const fs=M.L+Math.min(ovI-5, M.short-18-1), d=fs-T;
+    if(d>0&&d<=10) extra=`<p>${L.fertIn(d)}</p>`;
+  }
+  return `<section class="card">
+    <div class="hero">
+      <div class="ring">
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <circle cx="100" cy="100" r="84" fill="none" stroke="var(--grey-soft)" stroke-width="14"/>
+          ${arc(0.012,(M.plen-.3)/len,'var(--rose)',14)}
+          ${arc((ovI-5)/len,(ovI+2)/len,'var(--amber)',14)}
+          <circle cx="${mx}" cy="${my}" r="11" fill="var(--card)" stroke="var(--ink)" stroke-width="4"/>
+        </svg>
+        <div class="mid"><div><small>${L.day}</small><b>${cd}</b><small>${L.ofCycle}</small></div></div>
+      </div>
+      <div class="hero-txt">
+        <span class="chip ${st.type}"><i></i>${L.st[st.type]}</span>
+        <p>${L.ex[st.type]}</p>
+        <p class="next">${next}</p>
+        ${extra}
+      </div>
+    </div>
+    <button class="btn" data-day="${T}" style="margin-top:16px">${L.log}</button>
+    ${M.recent.length<2?`<p class="note" style="margin-top:10px">${L.estimated}</p>`:''}
+  </section>`;
+}
+
+function calendar(L){
+  const {y,m}=view, first=Math.round(Date.UTC(y,m,1)/864e5);
+  const nd=new Date(Date.UTC(y,m+1,0)).getUTCDate();
+  const lead=(new Date(Date.UTC(y,m,1)).getUTCDay()+6)%7;
+  let h=`<section class="card"><div class="cal-head">
+    <button class="icon-btn" data-nav="-1" aria-label="‹"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+    <b>${fmt(first,{month:'long',year:'numeric'})}</b>
+    <button class="icon-btn" data-nav="1" aria-label="›"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
+  </div><div class="grid">`;
+  for(let i=0;i<7;i++) h+=`<div class="dow">${fmt(4+i,{weekday:'short'}).slice(0,2)}</div>`; // jour 4 = lundi 5/1/1970
+  for(let i=0;i<lead;i++) h+='<div></div>';
+  for(let d=0;d<nd;d++){
+    const n=first+d, st=status(n), e=S.days[toKey(n)];
+    let mark='';
+    if(e){
+      if(e.sy&&e.sy.some(x=>SX.includes(x))) mark+='\u2665\uFE0E';
+      if(hasTest(e)) mark+='\u271A\uFE0E';
+      if((e.sy&&e.sy.some(x=>SY.includes(x)))||e.note) mark+='\u2022';
+    }
+    const lab=fmt(n,{day:'numeric',month:'long'})+(st?', '+L.st[st.type]:'');
+    h+=`<button class="day${st?' s-'+st.type:''}${n===M.T?' today':''}" data-day="${n}" aria-label="${lab}">${d+1}${mark?`<span class="mk">${mark}</span>`:''}</button>`;
+  }
+  h+=`</div><div class="legend">
+    <span><i style="background:var(--rose)"></i>${L.st.period}</span>
+    <span><i style="border:2px dashed var(--rose)"></i>${L.st.ppred}</span>
+    <span><i style="background:var(--amber)"></i>${L.st.ovu}</span>
+    <span><i style="background:var(--amber-soft)"></i>${L.st.high}</span>
+    <span><i style="background:var(--amber-pale);border:1px solid var(--line)"></i>${L.st.mid}</span>
+    <span><i style="background:var(--green-soft);border:1px solid var(--line)"></i>${L.st.low}</span>
+    <span>\u2665\uFE0E ${L.mkSex}</span><span>\u271A\uFE0E ${L.mkTest}</span><span>\u2022 ${L.mkNote}</span>
+  </div></section>`;
+  return h;
+}
+
+function stats(L){
+  let h=`<section class="card"><h2>${L.stats}</h2>`;
+  if(!M.recent.length) return h+`<p class="note">${L.noHist}</p></section>`;
+  const mn=Math.min(...M.recent), mx=Math.max(...M.recent);
+  h+=`<div class="stats">
+    <div><b>${M.avg}</b><small>${L.avgCycle}</small></div>
+    <div><b>${M.plen}</b><small>${L.avgPeriod}</small></div>
+    <div><b>${mn===mx?mn:mn+'–'+mx}</b><small>${L.range}</small></div>
+  </div>`;
+  if(mx-mn>7) h+=`<div class="warn">${L.irregular}</div>`;
+  h+='<ul class="hist">'+M.lens.slice(-6).reverse().map(c=>
+    `<li><span>${L.cycleFrom} ${fmt(c.from,{day:'numeric',month:'short'})}</span><span>${c.len} ${L.days}</span></li>`).join('')+'</ul>';
+  return h+'</section>';
+}
+const TN=['hiv','syph'], TR=['neg','pos','pend'];
+const hasTest=e=>!!(e&&e.test&&TN.some(k=>e.test[k]));
+function testsCard(L){
+  const list=Object.keys(S.days).filter(k=>hasTest(S.days[k])).sort().reverse();
+  let h=`<section class="card"><h2>${L.tests}</h2>`;
+  if(!list.length) return h+`<p class="note">${L.noTest}</p></section>`;
+  h+='<ul class="tlist">'+list.slice(0,4).map((k,i)=>{
+    const n=toNum(k), e=S.days[k];
+    return `<li><b>${i===0?L.lastTest+' · ':''}${fmt(n,{day:'numeric',month:'long',year:'numeric'})}</b><small>${L.ago(M.T-n)}</small>`+
+      TN.filter(x=>e.test[x]).map(x=>`<span class="tag ${e.test[x]}">${L.tn[x]} · ${L.tr[e.test[x]]}</span>`).join('')+'</li>';
+  }).join('')+'</ul>';
+  return h+`<p class="note" style="margin-top:12px">${L.windowNote}</p></section>`;
+}
+function about(L){
+  return `<section class="card"><h2>${L.about}</h2><p class="note">${L.disclaimer}</p><p class="note" style="margin-top:10px">${L.privacy}</p></section>`;
+}
+
+/* ---------- Feuille du jour ---------- */
+const SY=['cramps','headache','breasts','bloating','acne','tired','cravings','low','irritable','mucus'], SX=['sexp','sexu'];
+function entry(n,create){
+  const k=toKey(n);
+  if(!S.days[k]&&create) S.days[k]={flow:0,sy:[],note:''};
+  return S.days[k]||{flow:0,sy:[],note:''};
+}
+function tidy(n){
+  const k=toKey(n),e=S.days[k];
+  if(e&&!e.flow&&!(e.sy&&e.sy.length)&&!e.note&&!hasTest(e)) delete S.days[k];
+}
+function daySheet(){
+  const L=t(), n=openDay, e=entry(n), st=status(n), fut=n>M.T;
+  const chips=(ids,dict)=>ids.map(id=>`<button data-sy="${id}" class="${e.sy&&e.sy.includes(id)?'on':''}" aria-pressed="${!!(e.sy&&e.sy.includes(id))}">${dict[id]}</button>`).join('');
+  $('#daySheet').innerHTML=`<div class="grab"></div>
+    <h3>${fmt(n,{weekday:'long',day:'numeric',month:'long'})}</h3>
+    ${st?`<span class="chip ${st.type}"><i></i>${L.st[st.type]}</span><p class="note" style="margin-top:8px">${L.ex[st.type]}</p>`:''}
+    <h4>${L.flow}</h4>
+    <div class="seg">${L.flows.map((f,i)=>`<button data-flow="${i}" class="${(e.flow||0)===i&&(i>0||!fut)?'on':''}" ${fut?'disabled':''}>${f}</button>`).join('')}</div>
+    ${fut?`<p class="note" style="margin-top:8px">${L.future}</p>`:`
+    <h4>${L.symptoms}</h4><div class="chips">${chips(SY,L.sy)}</div>
+    <h4>${L.sex}</h4><div class="chips">${chips(SX,L.sx)}</div>
+    <h4>${L.tests}</h4>
+    ${TN.map(k=>`<div class="trow"><span>${L.tn[k]}</span><div class="seg three">${TR.map(r=>{const on=e.test&&e.test[k]===r;return `<button data-test="${k}:${r}" class="${on?'on '+r:''}" aria-pressed="${!!on}">${L.tr[r]}</button>`;}).join('')}</div></div>`).join('')}
+    <h4>${L.noteL}</h4><textarea id="noteField" placeholder="${L.notePh}"></textarea>`}
+    <button class="btn" data-close>${L.done}</button>`;
+  const nf=$('#noteField'); if(nf) nf.value=e.note||'';
+}
+function setSheet(){
+  const L=t();
+  $('#setSheet').innerHTML=`<div class="grab"></div><h3>${L.settings}</h3>
+    <label class="row">${L.defCycle}<input type="number" id="setCycle" inputmode="numeric" min="20" max="45" value="${S.set.cycle}"></label>
+    <label class="row">${L.defPeriod}<input type="number" id="setPeriod" inputmode="numeric" min="2" max="10" value="${S.set.period}"></label>
+    <p class="note">${L.defHint}</p>
+    <label class="row">${L.lang}<select id="setLang"><option value="es"${S.set.lang==='es'?' selected':''}>Español</option><option value="fr"${S.set.lang==='fr'?' selected':''}>Français</option></select></label>
+    <div class="stack">
+      <button class="btn ghost" id="exportBtn">${L.exportB}</button>
+      <button class="btn ghost" id="importBtn">${L.importB}</button>
+      <button class="btn danger" id="eraseBtn">${L.eraseB}</button>
+    </div>
+    <button class="btn" data-close>${L.done}</button>`;
+}
+const open=id=>$(id).classList.add('open');
+function closeAll(){
+  const nf=$('#noteField');
+  if(nf&&openDay!=null){const v=nf.value.trim(); if(v||S.days[toKey(openDay)]){entry(openDay,true).note=v; tidy(openDay); save();}}
+  openDay=null;
+  $('#dayWrap').classList.remove('open'); $('#setWrap').classList.remove('open');
+  render();
+}
+
+/* ---------- Événements ---------- */
+document.addEventListener('click',ev=>{
+  const el=ev.target.closest('button,[data-close]'); if(!el) return;
+  if(el.hasAttribute('data-close')) return closeAll();
+  if(el.dataset.nav){
+    let m=view.m+Number(el.dataset.nav), y=view.y;
+    if(m<0){m=11;y--;} if(m>11){m=0;y++;}
+    view={y,m}; return render();
+  }
+  if(el.dataset.day){ openDay=Number(el.dataset.day); daySheet(); return open('#dayWrap'); }
+  if(el.dataset.flow!==undefined&&openDay!=null){
+    keepNote(); entry(openDay,true).flow=Number(el.dataset.flow); tidy(openDay); save(); M=model(); return daySheet();
+  }
+  if(el.dataset.test&&openDay!=null){
+    keepNote(); const [k,r]=el.dataset.test.split(':'), e=entry(openDay,true); e.test=e.test||{};
+    if(e.test[k]===r) delete e.test[k]; else e.test[k]=r;
+    tidy(openDay); save(); return daySheet();
+  }
+  if(el.dataset.sy&&openDay!=null){
+    keepNote(); const e=entry(openDay,true); e.sy=e.sy||[];
+    const i=e.sy.indexOf(el.dataset.sy); i<0?e.sy.push(el.dataset.sy):e.sy.splice(i,1);
+    tidy(openDay); save(); return daySheet();
+  }
+  if(el.id==='startBtn'){
+    const v=$('#firstDate').value; if(!v) return;
+    const s=Math.min(toNum(v),M.T);
+    for(let n=s;n<s+S.set.period&&n<=M.T;n++) entry(n,true).flow=2;
+    view=null; save(); return render();
+  }
+  if(el.id==='openSet'){ setSheet(); return open('#setWrap'); }
+  if(el.id==='exportBtn'){
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));
+    a.download='luna-'+toKey(todayNum())+'.json'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); return;
+  }
+  if(el.id==='importBtn') return $('#importFile').click();
+  if(el.id==='eraseBtn'){ if(confirm(t().eraseQ)){const lang=S.set.lang;S=blank();S.set.lang=lang;save();closeAll();} return; }
+});
+function keepNote(){
+  const nf=$('#noteField'); if(!nf||openDay==null) return;
+  const v=nf.value.trim(); if(v||S.days[toKey(openDay)]) entry(openDay,true).note=v;
+}
+document.addEventListener('change',ev=>{
+  const el=ev.target;
+  if(el.id==='setCycle'){S.set.cycle=clamp(Math.round(Number(el.value))||28,20,45);el.value=S.set.cycle;save();}
+  if(el.id==='setPeriod'){S.set.period=clamp(Math.round(Number(el.value))||5,2,10);el.value=S.set.period;save();}
+  if(el.id==='setLang'){S.set.lang=el.value;save();setSheet();render();}
+  if(el.id==='importFile'&&el.files[0]){
+    const r=new FileReader();
+    r.onload=()=>{
+      try{
+        const o=JSON.parse(r.result);
+        if(!o||typeof o.days!=='object'||!o.set) throw 0;
+        const clean=blank();
+        for(const k in o.days){
+          if(!/^\d{4}-\d{2}-\d{2}$/.test(k)) continue;
+          const e=o.days[k];
+          clean.days[k]={flow:clamp(Number(e.flow)||0,0,3),sy:Array.isArray(e.sy)?e.sy.filter(x=>SY.includes(x)||SX.includes(x)):[],note:String(e.note||'').slice(0,2000)};
+          if(e.test&&typeof e.test==='object'){const tt={};TN.forEach(x=>{if(TR.includes(e.test[x]))tt[x]=e.test[x];});if(Object.keys(tt).length)clean.days[k].test=tt;}
+        }
+        clean.set.cycle=clamp(Number(o.set.cycle)||28,20,45);
+        clean.set.period=clamp(Number(o.set.period)||5,2,10);
+        clean.set.lang=TXT[o.set.lang]?o.set.lang:'es';
+        S=clean; save(); alert(t().importOk); closeAll();
+      }catch(e){alert(t().importKo);}
+      el.value='';
+    };
+    r.readAsText(el.files[0]);
+  }
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll();});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&openDay==null&&!$('#setWrap').classList.contains('open'))render();});
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{});
+</script>
+</body>
+</html>
