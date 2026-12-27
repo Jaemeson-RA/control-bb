@@ -17,7 +17,7 @@
   --bg:#fbf6f4;--card:#fff;--ink:#2b2030;--muted:#7a6f80;--line:#eee3e6;
   --rose:#d6456b;--rose-soft:#fbe1e8;
   --amber:#e07f00;--amber-soft:#fddfae;--amber-pale:#fdf3dc;
-  --green:#2a8f63;--green-soft:#e2f3e9;
+  --green:#2a8f63;--green-soft:#e2f3e9;--green-mid:#b5e2c8;
   --grey-soft:#efeaf0;
 }
 @media (prefers-color-scheme: dark){
@@ -25,7 +25,7 @@
     --bg:#17131a;--card:#221c26;--ink:#f3ecf2;--muted:#a99fae;--line:#352c3a;
     --rose:#f0688c;--rose-soft:#4a2231;
     --amber:#f5a742;--amber-soft:#5a3f14;--amber-pale:#33290f;
-    --green:#5cc795;--green-soft:#173326;
+    --green:#5cc795;--green-soft:#173326;--green-mid:#23583f;
     --grey-soft:#2c2531;
   }
 }
@@ -66,6 +66,9 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute
 .chip.high i,.chip.ovu i,.chip.mid i{color:var(--amber)}
 .chip.mid{background:var(--amber-pale);color:var(--ink)}
 .chip.low{background:var(--green-soft);color:var(--green)}
+.chip.safe{background:var(--green-mid);color:var(--ink)}
+.chip.safe i{color:var(--green)}
+.chip.conf{background:var(--green);color:#fff}
 .chip.late{background:var(--grey-soft);color:var(--ink)}
 .hero-txt p{margin:8px 0 0;font-size:14px;color:var(--muted)}
 .hero-txt .next{color:var(--ink);font-weight:600;font-size:15px;margin-top:10px}
@@ -85,6 +88,8 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute
 .day.s-ovu{background:var(--amber);color:#fff;font-weight:700}
 .day.s-mid{background:var(--amber-pale)}
 .day.s-low{background:var(--green-soft)}
+.day.s-safe{background:var(--green-mid)}
+.day.s-conf{background:var(--green);color:#fff;font-weight:700}
 .day.s-late{background:var(--grey-soft)}
 .day.today{border-color:var(--ink)}
 .day.s-ppred.today{border-style:solid}
@@ -164,14 +169,16 @@ label.row input,label.row select{width:110px;text-align:center}
 const TXT = {
 es:{
   day:'Día', ofCycle:'del ciclo', log:'Registrar hoy',
-  st:{period:'Regla', ppred:'Regla prevista', ovu:'Ovulación estimada', high:'Fertilidad alta', mid:'Fertilidad posible', low:'Fertilidad baja', late:'Retraso'},
+  st:{period:'Regla', ppred:'Regla prevista', ovu:'Ovulación estimada', high:'Fertilidad alta', mid:'Fertilidad posible', low:'Fertilidad baja', safe:'Fertilidad muy baja', conf:'Infértil (confirmado)', late:'Retraso'},
   ex:{
     period:'Día de regla registrado.',
     ppred:'Según tus ciclos, la regla debería llegar este día.',
     ovu:'Día de máxima fertilidad: embarazo muy probable sin protección.',
     high:'Ventana fértil: embarazo probable sin protección.',
     mid:'Margen de seguridad alrededor de la ventana fértil: el embarazo es posible.',
-    low:'Embarazo poco probable, pero no imposible.',
+    low:'Antes de la ovulación: embarazo poco probable, pero es la fase menos segura. La ovulación puede adelantarse y los espermatozoides viven hasta 5 días.',
+    safe:'Después de la ovulación estimada: el óvulo vive unas 24 h, así que el embarazo es muy improbable hasta la próxima regla. Solo vale si la ovulación ocurrió cuando se esperaba.',
+    conf:'Tu temperatura confirma que la ovulación ya pasó: un embarazo es prácticamente imposible hasta la próxima regla.',
     late:'La regla ya debería haber llegado.'},
   nextIn:n=>n===0?'La regla se espera hoy':n===1?'Próxima regla: mañana':`Próxima regla en ${n} días`,
   lateBy:n=>n===1?'1 día de retraso':`${n} días de retraso`,
@@ -183,7 +190,8 @@ es:{
   cycleFrom:'Ciclo del', irregular:'Tus ciclos varían bastante: las estimaciones son menos fiables.',
   estimated:'Estimación basada en los valores por defecto: se afinará con tus próximos registros.',
   about:'Cómo leer los colores',
-  disclaimer:'Control BB estima con el <b>método del calendario</b>, a partir de tus ciclos anteriores. La ovulación puede adelantarse o atrasarse (estrés, viaje, enfermedad): los días de «fertilidad baja» <b>no son días sin riesgo</b>. Usada sola, esta estimación no es un anticonceptivo fiable y no protege de las ITS. Si quieren evitar un embarazo, combínenla con otro método.',
+  disclaimer:'<b>Verde claro</b> (antes de la ovulación) y <b>verde medio</b> (después) son estimaciones del método del calendario, a partir de tus ciclos anteriores. La ovulación puede adelantarse o atrasarse (estrés, viaje, enfermedad), así que no son días sin riesgo; los de después de la ovulación son los más seguros.<br><br><b>Verde oscuro = infértil confirmado.</b> Para obtenerlo, anota tu temperatura cada mañana al despertar, antes de levantarte: cuando sube unos 0,2 °C durante 3 días seguidos respecto a los 6 anteriores, la ovulación ya pasó y los días siguientes, hasta la regla, son infértiles.<br><br>Ningún método natural protege de las ITS, y su eficacia depende de seguirlo con rigor todos los días.',
+  temp:'Temperatura al despertar', tempPh:'36,50', tempHint:'En °C, antes de levantarte y siempre con el mismo termómetro.',
   privacy:'Tus datos se guardan solo en este teléfono. Nada se envía a internet.',
   flow:'Sangrado', flows:['Nada','Leve','Medio','Fuerte'], symptoms:'Síntomas', sex:'Relaciones', noteL:'Nota', notePh:'Algo que quieras recordar…',
   future:'No se puede registrar un día futuro.', done:'Listo',
@@ -201,14 +209,16 @@ es:{
 },
 fr:{
   day:'Jour', ofCycle:'du cycle', log:"Noter aujourd'hui",
-  st:{period:'Règles', ppred:'Règles prévues', ovu:'Ovulation estimée', high:'Fertilité élevée', mid:'Fertilité possible', low:'Fertilité faible', late:'Retard'},
+  st:{period:'Règles', ppred:'Règles prévues', ovu:'Ovulation estimée', high:'Fertilité élevée', mid:'Fertilité possible', low:'Fertilité faible', safe:'Fertilité très faible', conf:'Infertile (confirmé)', late:'Retard'},
   ex:{
     period:'Jour de règles enregistré.',
     ppred:"D'après tes cycles, les règles devraient arriver ce jour-là.",
     ovu:'Jour le plus fertile : grossesse très probable sans protection.',
     high:'Fenêtre fertile : grossesse probable sans protection.',
     mid:'Marge de sécurité autour de la fenêtre fertile : une grossesse reste possible.',
-    low:'Grossesse peu probable, mais pas impossible.',
+    low:"Avant l'ovulation : grossesse peu probable, mais c'est la phase la moins sûre. L'ovulation peut avancer et les spermatozoïdes vivent jusqu'à 5 jours.",
+    safe:"Après l'ovulation estimée : l'ovule vit environ 24 h, donc une grossesse est très improbable jusqu'aux prochaines règles. Valable seulement si l'ovulation a eu lieu au moment prévu.",
+    conf:"Ta température confirme que l'ovulation est passée : une grossesse est pratiquement impossible jusqu'aux prochaines règles.",
     late:'Les règles auraient déjà dû arriver.'},
   nextIn:n=>n===0?"Règles attendues aujourd'hui":n===1?'Prochaines règles : demain':`Prochaines règles dans ${n} jours`,
   lateBy:n=>n===1?'1 jour de retard':`${n} jours de retard`,
@@ -220,7 +230,8 @@ fr:{
   cycleFrom:'Cycle du', irregular:'Tes cycles varient beaucoup : les estimations sont moins fiables.',
   estimated:"Estimation fondée sur les valeurs par défaut : elle s'affinera avec tes prochaines saisies.",
   about:'Lire les couleurs',
-  disclaimer:"Control BB estime avec la <b>méthode du calendrier</b>, à partir de tes cycles passés. L'ovulation peut avancer ou reculer (stress, voyage, maladie) : les jours de « fertilité faible » <b>ne sont pas des jours sans risque</b>. Utilisée seule, cette estimation n'est pas une contraception fiable et ne protège pas des IST. Pour éviter une grossesse, combinez-la avec une autre méthode.",
+  disclaimer:"<b>Vert clair</b> (avant l'ovulation) et <b>vert moyen</b> (après) sont des estimations de la méthode du calendrier, à partir de tes cycles passés. L'ovulation peut avancer ou reculer (stress, voyage, maladie) : ce ne sont donc pas des jours sans risque ; ceux d'après l'ovulation sont les plus sûrs.<br><br><b>Vert foncé = infertile confirmé.</b> Pour l'obtenir, note ta température chaque matin au réveil, avant de te lever : quand elle monte d'environ 0,2 °C pendant 3 jours de suite par rapport aux 6 précédents, l'ovulation est passée et les jours suivants, jusqu'aux règles, sont infertiles.<br><br>Aucune méthode naturelle ne protège des IST, et son efficacité dépend d'un suivi rigoureux tous les jours.",
+  temp:'Température au réveil', tempPh:'36,50', tempHint:'En °C, avant de te lever et toujours avec le même thermomètre.',
   privacy:"Tes données restent sur ce téléphone. Rien n'est envoyé sur internet.",
   flow:'Saignement', flows:['Rien','Léger','Moyen','Fort'], symptoms:'Symptômes', sex:'Rapports', noteL:'Note', notePh:'Quelque chose à retenir…',
   future:"Impossible d'enregistrer un jour à venir.", done:'OK',
@@ -274,8 +285,9 @@ function model(){
   const avg=recent.length?Math.round(mean(recent)):S.set.cycle;
   const done=per.filter(p=>p.end<T-1).slice(-6).map(p=>p.end-p.start+1);
   const plen=done.length?Math.round(mean(done)):S.set.period;
-  const short=recent.length>=3?Math.min(...recent):avg-2;
-  const long=recent.length>=3?Math.max(...recent):avg+2;
+  // marge prudente tant qu'il y a moins de 6 cycles connus
+  let short=recent.length?Math.min(...recent):avg, long=recent.length?Math.max(...recent):avg;
+  if(recent.length<6){short=Math.min(short,avg-3);long=Math.max(long,avg+3);}
   const m={T,per,starts,lens,recent,avg,plen,short,long,has:starts.length>0};
   if(m.has){
     m.L=starts[starts.length-1];
@@ -283,6 +295,16 @@ function model(){
     m.P0=Math.max(m.due,T);
     m.bounds=starts.slice();
     for(let k=0;k<18;k++) m.bounds.push(m.P0+k*avg);
+    // ovulation confirmée par la température : 3 mesures au-dessus des 6 précédentes, la 3e à +0,2 °C
+    m.conf={};
+    starts.forEach((cs,i)=>{
+      const end=i+1<starts.length?starts[i+1]:T+1, tp=[];
+      for(let n=cs;n<end;n++){const e=S.days[toKey(n)]; if(e&&e.temp) tp.push([n,e.temp]);}
+      for(let j=6;j+2<tp.length;j++){
+        const base=Math.max(...tp.slice(j-6,j).map(x=>x[1]));
+        if(tp[j][1]>base&&tp[j+1][1]>base&&tp[j+2][1]>=base+0.195&&tp[j+2][0]-tp[j][0]<=3){m.conf[cs]=tp[j+2][0]+1;break;}
+      }
+    });
   }
   return m;
 }
@@ -300,10 +322,11 @@ function status(n){
   if(i>=M.starts.length && n<cs+M.plen) return {type:'ppred',cd};
   if(last && n>=M.due) return {type:'late',cd};
   const ov=ce-14;
+  if(M.conf[cs]!==undefined&&n>=M.conf[cs]) return {type:'conf',cd,ov};
   if(n===ov) return {type:'ovu',cd,ov};
   if(n>=ov-5&&n<=ov+1) return {type:'high',cd,ov};
   if(cd>=M.short-18&&cd<=M.long-11) return {type:'mid',cd,ov};
-  return {type:'low',cd,ov};
+  return {type:cd>M.long-11?'safe':'low',cd,ov};
 }
 
 /* ---------- Rendu ---------- */
@@ -398,6 +421,8 @@ function calendar(L){
     <span><i style="background:var(--amber-soft)"></i>${L.st.high}</span>
     <span><i style="background:var(--amber-pale);border:1px solid var(--line)"></i>${L.st.mid}</span>
     <span><i style="background:var(--green-soft);border:1px solid var(--line)"></i>${L.st.low}</span>
+    <span><i style="background:var(--green-mid)"></i>${L.st.safe}</span>
+    <span><i style="background:var(--green)"></i>${L.st.conf}</span>
     <span>\u2665\uFE0E ${L.mkSex}</span><span>\u271A\uFE0E ${L.mkTest}</span><span>\u2022 ${L.mkNote}</span>
   </div></section>`;
   return h;
@@ -444,7 +469,7 @@ function entry(n,create){
 }
 function tidy(n){
   const k=toKey(n),e=S.days[k];
-  if(e&&!e.flow&&!(e.sy&&e.sy.length)&&!e.note&&!hasTest(e)) delete S.days[k];
+  if(e&&!e.flow&&!(e.sy&&e.sy.length)&&!e.note&&!hasTest(e)&&!e.temp) delete S.days[k];
 }
 function daySheet(){
   const L=t(), n=openDay, e=entry(n), st=status(n), fut=n>M.T;
@@ -457,6 +482,9 @@ function daySheet(){
     ${fut?`<p class="note" style="margin-top:8px">${L.future}</p>`:`
     <h4>${L.symptoms}</h4><div class="chips">${chips(SY,L.sy)}</div>
     <h4>${L.sex}</h4><div class="chips">${chips(SX,L.sx)}</div>
+    <h4>${L.temp}</h4>
+    <input type="text" id="tempField" inputmode="decimal" autocomplete="off" placeholder="${L.tempPh}" value="${e.temp?String(e.temp.toFixed(2)).replace('.',','):''}">
+    <p class="note" style="margin-top:6px">${L.tempHint}</p>
     <h4>${L.tests}</h4>
     ${TN.map(k=>`<div class="trow"><span>${L.tn[k]}</span><div class="seg three">${TR.map(r=>{const on=e.test&&e.test[k]===r;return `<button data-test="${k}:${r}" class="${on?'on '+r:''}" aria-pressed="${!!on}">${L.tr[r]}</button>`;}).join('')}</div></div>`).join('')}
     <h4>${L.noteL}</h4><textarea id="noteField" placeholder="${L.notePh}"></textarea>`}
@@ -489,8 +517,7 @@ function pastSheet(msg){
 }
 const open=id=>$(id).classList.add('open');
 function closeAll(){
-  const nf=$('#noteField');
-  if(nf&&openDay!=null){const v=nf.value.trim(); if(v||S.days[toKey(openDay)]){entry(openDay,true).note=v; tidy(openDay); save();}}
+  if(openDay!=null){keepNote(); tidy(openDay); save();}
   openDay=null;
   $('#dayWrap').classList.remove('open'); $('#setWrap').classList.remove('open');
   render();
@@ -550,6 +577,12 @@ document.addEventListener('click',ev=>{
 function keepNote(){
   const nf=$('#noteField'); if(!nf||openDay==null) return;
   const v=nf.value.trim(); if(v||S.days[toKey(openDay)]) entry(openDay,true).note=v;
+  const tf=$('#tempField');
+  if(tf){
+    const x=parseFloat(tf.value.replace(',','.'));
+    if(x>=34&&x<=42) entry(openDay,true).temp=Math.round(x*100)/100;
+    else if(S.days[toKey(openDay)]) delete S.days[toKey(openDay)].temp;
+  }
 }
 document.addEventListener('change',ev=>{
   const el=ev.target;
@@ -567,6 +600,7 @@ document.addEventListener('change',ev=>{
           if(!/^\d{4}-\d{2}-\d{2}$/.test(k)) continue;
           const e=o.days[k];
           clean.days[k]={flow:clamp(Number(e.flow)||0,0,3),sy:Array.isArray(e.sy)?e.sy.filter(x=>SY.includes(x)||SX.includes(x)):[],note:String(e.note||'').slice(0,2000)};
+          if(Number(e.temp)>=34&&Number(e.temp)<=42) clean.days[k].temp=Math.round(Number(e.temp)*100)/100;
           if(e.test&&typeof e.test==='object'){const tt={};TN.forEach(x=>{if(TR.includes(e.test[x]))tt[x]=e.test[x];});if(Object.keys(tt).length)clean.days[k].test=tt;}
         }
         clean.set.cycle=clamp(Number(o.set.cycle)||28,20,45);
