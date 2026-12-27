@@ -193,6 +193,7 @@ es:{
   lastTest:'Último test', ago:n=>n===0?'hoy':n===1?'ayer':`hace ${n} días`,
   noTest:'Ningún test registrado. Toca el día del test en el calendario para añadirlo.',
   windowNote:'Un resultado negativo no cubre las relaciones de las últimas semanas: según el test, el período ventana va de unas semanas a 3 meses.',
+  addPast:'Añadir una regla anterior', pastTitle:'Reglas anteriores', pastStart:'Primer día', pastLen:'Duración (días)', add:'Añadir', added:'Regla añadida ✓ Puedes añadir otra.', recorded:'Reglas registradas', del:'Borrar', delQ:'¿Borrar esta regla?',
   mkSex:'Relación', mkTest:'Test', mkNote:'Síntoma o nota',
   settings:'Ajustes', defCycle:'Duración habitual del ciclo', defPeriod:'Duración habitual de la regla', defHint:'Se usan mientras no haya suficientes ciclos registrados.',
   lang:'Idioma', exportB:'Exportar mis datos', importB:'Importar una copia', eraseB:'Borrar todo',
@@ -229,6 +230,7 @@ fr:{
   lastTest:'Dernier test', ago:n=>n===0?"aujourd'hui":n===1?'hier':`il y a ${n} jours`,
   noTest:'Aucun test enregistré. Touche le jour du test dans le calendrier pour l\'ajouter.',
   windowNote:'Un résultat négatif ne couvre pas les rapports des dernières semaines : selon le test, la fenêtre sérologique va de quelques semaines à 3 mois.',
+  addPast:'Ajouter des règles passées', pastTitle:'Règles passées', pastStart:'Premier jour', pastLen:'Durée (jours)', add:'Ajouter', added:'Règles ajoutées ✓ Tu peux en ajouter d\'autres.', recorded:'Règles enregistrées', del:'Effacer', delQ:'Effacer ces règles ?',
   mkSex:'Rapport', mkTest:'Test', mkNote:'Symptôme ou note',
   settings:'Réglages', defCycle:'Durée habituelle du cycle', defPeriod:'Durée habituelle des règles', defHint:"Utilisées tant qu'il n'y a pas assez de cycles enregistrés.",
   lang:'Langue', exportB:'Exporter mes données', importB:'Importer une sauvegarde', eraseB:'Tout effacer',
@@ -403,7 +405,8 @@ function calendar(L){
 
 function stats(L){
   let h=`<section class="card"><h2>${L.stats}</h2>`;
-  if(!M.recent.length) return h+`<p class="note">${L.noHist}</p></section>`;
+  const pb=`<button class="btn ghost" id="pastBtn" style="margin-top:14px">${L.addPast}</button>`;
+  if(!M.recent.length) return h+`<p class="note">${L.noHist}</p>${pb}</section>`;
   const mn=Math.min(...M.recent), mx=Math.max(...M.recent);
   h+=`<div class="stats">
     <div><b>${M.avg}</b><small>${L.avgCycle}</small></div>
@@ -413,7 +416,7 @@ function stats(L){
   if(mx-mn>7) h+=`<div class="warn">${L.irregular}</div>`;
   h+='<ul class="hist">'+M.lens.slice(-6).reverse().map(c=>
     `<li><span>${L.cycleFrom} ${fmt(c.from,{day:'numeric',month:'short'})}</span><span>${c.len} ${L.days}</span></li>`).join('')+'</ul>';
-  return h+'</section>';
+  return h+pb+'</section>';
 }
 const TN=['hiv','syph'], TR=['neg','pos','pend'];
 const hasTest=e=>!!(e&&e.test&&TN.some(k=>e.test[k]));
@@ -474,6 +477,16 @@ function setSheet(){
     </div>
     <button class="btn" data-close>${L.done}</button>`;
 }
+function pastSheet(msg){
+  const L=t();
+  $('#setSheet').innerHTML=`<div class="grab"></div><h3>${L.pastTitle}</h3>
+    <label class="row">${L.pastStart}<input type="date" id="pastDate" max="${toKey(M.T)}" style="width:170px"></label>
+    <label class="row">${L.pastLen}<input type="number" id="pastLen" inputmode="numeric" min="1" max="10" value="${M.plen}"></label>
+    <button class="btn ghost" id="pastAdd">${L.add}</button>
+    ${msg?`<p class="note" style="margin-top:8px">${msg}</p>`:''}
+    ${M.per.length?`<h4>${L.recorded}</h4><ul class="hist" style="margin-top:0">`+M.per.slice().reverse().map(p=>`<li><span>${fmt(p.start,{day:'numeric',month:'short',year:'numeric'})} · ${p.end-p.start+1} ${L.days}</span><button data-delper="${p.start}:${p.end}" style="color:var(--rose);min-height:32px;padding:0 4px">${L.del}</button></li>`).join('')+'</ul>':''}
+    <button class="btn" data-close>${L.done}</button>`;
+}
 const open=id=>$(id).classList.add('open');
 function closeAll(){
   const nf=$('#noteField');
@@ -511,6 +524,19 @@ document.addEventListener('click',ev=>{
     const s=Math.min(toNum(v),M.T);
     for(let n=s;n<s+S.set.period&&n<=M.T;n++) entry(n,true).flow=2;
     view=null; save(); return render();
+  }
+  if(el.id==='pastBtn'){ pastSheet(); return open('#setWrap'); }
+  if(el.id==='pastAdd'){
+    const v=$('#pastDate').value; if(!v) return $('#pastDate').focus();
+    const s0=toNum(v), len=clamp(Math.round(Number($('#pastLen').value))||M.plen,1,10);
+    for(let n=s0;n<s0+len&&n<=M.T;n++){const e=entry(n,true); if(!e.flow) e.flow=2;}
+    save(); M=model(); return pastSheet(t().added);
+  }
+  if(el.dataset.delper){
+    if(!confirm(t().delQ)) return;
+    const [a,b]=el.dataset.delper.split(':').map(Number);
+    for(let n=a;n<=b;n++){const e=S.days[toKey(n)]; if(e){e.flow=0; tidy(n);}}
+    save(); M=model(); return pastSheet();
   }
   if(el.id==='openSet'){ setSheet(); return open('#setWrap'); }
   if(el.id==='exportBtn'){
