@@ -6,3 +6,6 @@ workers_dev = true
 [[kv_namespaces]]
 binding = "KV"
 id = "4d29b2d470fb4aba9bfdb7ec424206e3"
+
+[triggers]
+crons = ["*/5 * * * *"]

@@ -117,6 +117,7 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute
 .hist{list-style:none;margin:14px 0 0;padding:0;font-size:14px}
 .hist li{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)}
 .hist li span:last-child{color:var(--muted);font-variant-numeric:tabular-nums}
+.pill-ok{font-weight:700;color:var(--green);font-size:16px}
 .warn{font-size:13px;background:var(--amber-pale);border-radius:12px;padding:10px 12px;margin-top:12px}
 .note{font-size:13px;color:var(--muted);margin:0}
 .note b{color:var(--ink)}
@@ -138,7 +139,7 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips button{border-radius:99px;padding:0 14px;min-height:40px}
 .chips button.on{background:var(--ink);color:var(--bg);font-weight:600}
-textarea,input[type=date],input[type=number],input[type=text],select{
+textarea,input[type=date],input[type=number],input[type=text],input[type=time],select{
   width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 12px;min-height:46px}
 textarea{min-height:72px;resize:vertical}
 label.row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0;font-size:15px}
@@ -192,7 +193,7 @@ es:{
   about:'Cómo leer los colores',
   disclaimer:'<b>Verde claro</b> (antes de la ovulación) y <b>verde medio</b> (después) son estimaciones del método del calendario, a partir de tus ciclos anteriores. La ovulación puede adelantarse o atrasarse (estrés, viaje, enfermedad), así que no son días sin riesgo; los de después de la ovulación son los más seguros.<br><br><b>Verde oscuro = infértil confirmado.</b> Para obtenerlo, anota tu temperatura cada mañana al despertar, antes de levantarte: cuando sube unos 0,2 °C durante 3 días seguidos respecto a los 6 anteriores, la ovulación ya pasó y los días siguientes, hasta la regla, son infértiles.<br><br>Ningún método natural protege de las ITS, y su eficacia depende de seguirlo con rigor todos los días.',
   temp:'Temperatura al despertar', tempPh:'36,50', tempHint:'En °C, antes de levantarte y siempre con el mismo termómetro.',
-  privacy:'Tus datos se guardan solo en este teléfono. Nada se envía a internet.',
+  privacy:'Tus datos se guardan en este teléfono. Solo si activas la sincronización se guarda además una copia cifrada en línea.',
   flow:'Sangrado', flows:['Nada','Leve','Medio','Fuerte'], symptoms:'Síntomas', sex:'Relaciones', noteL:'Nota', notePh:'Algo que quieras recordar…',
   future:'No se puede registrar un día futuro.', done:'Listo',
   sy:{cramps:'Cólicos',headache:'Dolor de cabeza',breasts:'Senos sensibles',bloating:'Hinchazón',acne:'Acné',tired:'Cansancio',cravings:'Antojos',low:'Ánimo bajo',irritable:'Irritable',mucus:'Flujo elástico'},
@@ -208,6 +209,18 @@ es:{
   syRo:'Solo lectura en este dispositivo', syNow:'Sincronizar ahora', syOff:'Desactivar en este dispositivo', syOffQ:'¿Desactivar la sincronización aquí? Los datos quedan en este dispositivo.',
   syLast:'Última sincronización:', syNever:'Aún sin sincronizar.', syBusy:'Sincronizando…', syErr:'Sin conexión: se reintentará.', syUnknown:'Código desconocido. Revísalo.',
   syReplaceQ:'Los datos de este dispositivo se reemplazarán por los del código. ¿Continuar?', roMsg:'Este dispositivo está en solo lectura.', roBanner:'Solo lectura · datos sincronizados', data:'Copia de seguridad',
+  contra:'Anticoncepción', sp:{pill:'Píldora diaria tomada',pda:'Píldora del día después'},
+  pdaNote:'Después de la píldora del día después, la próxima regla puede adelantarse o atrasarse y las estimaciones de este ciclo son menos fiables. No protege en las relaciones posteriores. Si la regla se retrasa más de 7 días, haz un test de embarazo.',
+  pdaHero:d=>`Píldora del día después el ${d}: las estimaciones de este ciclo son menos fiables. Si la regla se retrasa más de 7 días, haz un test de embarazo.`,
+  pillT:'Píldora diaria', pillBtn:'Confirmar la píldora de hoy', pillUsual:'Hora habitual:', pillDone:h=>`Tomada hoy a las ${h}`, pillDoneNoH:'Tomada hoy', pillNot:'Aún sin confirmar hoy.',
+  onTime:'a tiempo', late:d=>`${d} más tarde de lo habitual`, pillUndo:'Deshacer', pillUndoQ:'¿Anular la confirmación de hoy?', streak:n=>`${n} días seguidos`,
+  pillMiss:'Ayer no hay ninguna toma confirmada. Si fue un olvido (y no tu semana de descanso), sigue las indicaciones del prospecto y usa preservativo mientras tanto.',
+  pillColors:'Con la píldora diaria, los colores de fertilidad del calendario son solo orientativos.',
+  pillOnL:'Tomo la píldora diaria', pillTimeL:'Hora habitual', remOnB:'Activar el recordatorio', remOffB:'Desactivar el recordatorio', remTestB:'Enviar una prueba',
+  remActive:h=>`Recordatorio activo a las ${h}. Si no confirmas la toma, llega un segundo aviso una hora después.`, remIntro:'Recibe una notificación a tu hora habitual.',
+  remNeed:'En iPhone, las notificaciones solo funcionan con la app instalada: en Safari, Compartir → Añadir a pantalla de inicio, y abre Control BB desde ese icono.',
+  remDenied:'Las notificaciones están bloqueadas para Control BB. Actívalas en los ajustes del teléfono.', remErr:'No se pudo. Inténtalo de nuevo con conexión.', remSent:'Prueba enviada: debería llegar en unos segundos.',
+  mkPill:'Píldora', mkPda:'Día después',
   settings:'Ajustes', defCycle:'Duración habitual del ciclo', defPeriod:'Duración habitual de la regla', defHint:'Se usan mientras no haya suficientes ciclos registrados.',
   lang:'Idioma', exportB:'Exportar mis datos', importB:'Importar una copia', eraseB:'Borrar todo',
   eraseQ:'¿Borrar todos los datos de Control BB? No se puede deshacer.', importOk:'Datos importados.', importKo:'Archivo no válido.'
@@ -237,7 +250,7 @@ fr:{
   about:'Lire les couleurs',
   disclaimer:"<b>Vert clair</b> (avant l'ovulation) et <b>vert moyen</b> (après) sont des estimations de la méthode du calendrier, à partir de tes cycles passés. L'ovulation peut avancer ou reculer (stress, voyage, maladie) : ce ne sont donc pas des jours sans risque ; ceux d'après l'ovulation sont les plus sûrs.<br><br><b>Vert foncé = infertile confirmé.</b> Pour l'obtenir, note ta température chaque matin au réveil, avant de te lever : quand elle monte d'environ 0,2 °C pendant 3 jours de suite par rapport aux 6 précédents, l'ovulation est passée et les jours suivants, jusqu'aux règles, sont infertiles.<br><br>Aucune méthode naturelle ne protège des IST, et son efficacité dépend d'un suivi rigoureux tous les jours.",
   temp:'Température au réveil', tempPh:'36,50', tempHint:'En °C, avant de te lever et toujours avec le même thermomètre.',
-  privacy:"Tes données restent sur ce téléphone. Rien n'est envoyé sur internet.",
+  privacy:"Tes données restent sur ce téléphone. Une copie chiffrée n'est gardée en ligne que si tu actives la synchronisation.",
   flow:'Saignement', flows:['Rien','Léger','Moyen','Fort'], symptoms:'Symptômes', sex:'Rapports', noteL:'Note', notePh:'Quelque chose à retenir…',
   future:"Impossible d'enregistrer un jour à venir.", done:'OK',
   sy:{cramps:'Crampes',headache:'Mal de tête',breasts:'Seins sensibles',bloating:'Ballonnements',acne:'Acné',tired:'Fatigue',cravings:'Fringales',low:'Moral bas',irritable:'Irritable',mucus:'Glaire filante'},
@@ -253,6 +266,18 @@ fr:{
   syRo:'Lecture seule sur cet appareil', syNow:'Synchroniser maintenant', syOff:'Désactiver sur cet appareil', syOffQ:'Désactiver la synchronisation ici ? Les données restent sur cet appareil.',
   syLast:'Dernière synchronisation :', syNever:'Pas encore synchronisé.', syBusy:'Synchronisation…', syErr:'Hors connexion : nouvel essai plus tard.', syUnknown:'Code inconnu. Vérifie-le.',
   syReplaceQ:'Les données de cet appareil seront remplacées par celles du code. Continuer ?', roMsg:'Cet appareil est en lecture seule.', roBanner:'Lecture seule · données synchronisées', data:'Sauvegarde',
+  contra:'Contraception', sp:{pill:'Pilule quotidienne prise',pda:'Pilule du lendemain'},
+  pdaNote:"Après la pilule du lendemain, les prochaines règles peuvent avancer ou reculer et les estimations de ce cycle sont moins fiables. Elle ne protège pas pour les rapports suivants. Si les règles ont plus de 7 jours de retard, fais un test de grossesse.",
+  pdaHero:d=>`Pilule du lendemain le ${d} : les estimations de ce cycle sont moins fiables. Si les règles ont plus de 7 jours de retard, fais un test de grossesse.`,
+  pillT:'Pilule quotidienne', pillBtn:"Confirmer la pilule d'aujourd'hui", pillUsual:'Heure habituelle :', pillDone:h=>`Prise aujourd'hui à ${h}`, pillDoneNoH:"Prise aujourd'hui", pillNot:"Pas encore confirmée aujourd'hui.",
+  onTime:"à l'heure", late:d=>`${d} après l'heure habituelle`, pillUndo:'Annuler', pillUndoQ:"Annuler la confirmation d'aujourd'hui ?", streak:n=>`${n} jours de suite`,
+  pillMiss:"Aucune prise confirmée hier. Si c'est un oubli (et pas ta semaine de pause), suis la notice et utilise un préservatif en attendant.",
+  pillColors:'Avec la pilule quotidienne, les couleurs de fertilité du calendrier ne sont qu\'indicatives.',
+  pillOnL:'Je prends la pilule quotidienne', pillTimeL:'Heure habituelle', remOnB:'Activer le rappel', remOffB:'Désactiver le rappel', remTestB:'Envoyer un essai',
+  remActive:h=>`Rappel actif à ${h}. Sans confirmation de la prise, un second rappel arrive une heure après.`, remIntro:'Reçois une notification à ton heure habituelle.',
+  remNeed:"Sur iPhone, les notifications ne marchent qu'avec l'appli installée : dans Safari, Partager → Sur l'écran d'accueil, puis ouvre Control BB depuis cette icône.",
+  remDenied:'Les notifications sont bloquées pour Control BB. Active-les dans les réglages du téléphone.', remErr:'Échec. Réessaie avec une connexion.', remSent:'Essai envoyé : il devrait arriver dans quelques secondes.',
+  mkPill:'Pilule', mkPda:'Lendemain',
   settings:'Réglages', defCycle:'Durée habituelle du cycle', defPeriod:'Durée habituelle des règles', defHint:"Utilisées tant qu'il n'y a pas assez de cycles enregistrés.",
   lang:'Langue', exportB:'Exporter mes données', importB:'Importer une sauvegarde', eraseB:'Tout effacer',
   eraseQ:'Effacer toutes les données de Control BB ? Action irréversible.', importOk:'Données importées.', importKo:'Fichier non valide.'
@@ -269,7 +294,7 @@ let S=load();
 const SK='cbb-sync';
 let Y=null; try{Y=JSON.parse(localStorage.getItem(SK)||'null');}catch(e){}   // {code, ro, last}
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
-const save=()=>{ if(!(Y&&Y.ro)) S.rev=Date.now(); store(); schedulePush(); };
+const save=()=>{ if(!(Y&&Y.ro)) S.rev=Date.now(); store(); schedulePush(); reportPill(); };
 const t=()=>TXT[S.set.lang]||TXT.es;
 
 /* Dates = nombre de jours depuis 1970 (pas de souci de fuseau) */
@@ -351,7 +376,7 @@ function render(){
   document.documentElement.lang=S.set.lang;
   const L=t();
   if(!view){const d=new Date();view={y:d.getFullYear(),m:d.getMonth()};}
-  $('#app').innerHTML=(Y&&Y.ro?`<p class="note" style="text-align:center;margin:2px 0 0">${L.roBanner}</p>`:'')+(M.has?hero(L):onboard(L))+calendar(L)+(M.has?stats(L):'')+testsCard(L)+about(L);
+  $('#app').innerHTML=(Y&&Y.ro?`<p class="note" style="text-align:center;margin:2px 0 0">${L.roBanner}</p>`:'')+pillCard(L)+(M.has?hero(L):onboard(L))+calendar(L)+(M.has?stats(L):'')+testsCard(L)+about(L);
 }
 
 function onboard(L){
@@ -400,6 +425,7 @@ function hero(L){
         ${extra}
       </div>
     </div>
+    ${pdaWarn(L)}
     <button class="btn" data-day="${T}" style="margin-top:16px">${L.log}</button>
     ${M.recent.length<2?`<p class="note" style="margin-top:10px">${L.estimated}</p>`:''}
   </section>`;
@@ -422,6 +448,8 @@ function calendar(L){
     if(e){
       if(e.sy&&e.sy.some(x=>SX.includes(x))) mark+='\u2665\uFE0E';
       if(hasTest(e)) mark+='\u271A\uFE0E';
+      if(e.sy&&e.sy.includes('pill')) mark+='\u2713';
+      if(e.sy&&e.sy.includes('pda')) mark+='\u2731';
       if((e.sy&&e.sy.some(x=>SY.includes(x)))||e.note) mark+='\u2022';
     }
     const lab=fmt(n,{day:'numeric',month:'long'})+(st?', '+L.st[st.type]:'');
@@ -436,9 +464,45 @@ function calendar(L){
     <span><i style="background:var(--green-soft);border:1px solid var(--line)"></i>${L.st.low}</span>
     <span><i style="background:var(--green-mid)"></i>${L.st.safe}</span>
     <span><i style="background:var(--green)"></i>${L.st.conf}</span>
-    <span>\u2665\uFE0E ${L.mkSex}</span><span>\u271A\uFE0E ${L.mkTest}</span><span>\u2022 ${L.mkNote}</span>
+    <span>\u2665\uFE0E ${L.mkSex}</span><span>\u271A\uFE0E ${L.mkTest}</span><span>\u2022 ${L.mkNote}</span><span>\u2713 ${L.mkPill}</span><span>\u2731 ${L.mkPda}</span>
   </div></section>`;
   return h;
+}
+
+/* ---------- Pilule ---------- */
+const SP=['pill','pda'];
+const has=(n,id)=>{const e=S.days[toKey(n)];return !!(e&&e.sy&&e.sy.includes(id));};
+const okT=x=>/^([01]\d|2[0-3]):[0-5]\d$/.test(x||'');
+const hhmm=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');};
+const pillTime=()=>okT(S.set.pillTime)?S.set.pillTime:'21:00';
+function pdaWarn(L){
+  for(let n=M.T;n>=M.L&&n>M.T-60;n--) if(has(n,'pda')) return `<div class="warn">${L.pdaHero(fmt(n,{day:'numeric',month:'long'}))}</div>`;
+  return '';
+}
+function pillCard(L){
+  if(!S.set.pillOn) return '';
+  const T=M.T, e=S.days[toKey(T)], ro=Y&&Y.ro, done=has(T,'pill');
+  let h=`<section class="card"><h2>${L.pillT}</h2>`;
+  let run=0; for(let d=done?T:T-1;has(d,'pill');d--) run++;
+  if(done){
+    let x=L.pillDoneNoH;
+    if(okT(e.pillAt)){
+      const mn=v=>Number(v.slice(0,2))*60+Number(v.slice(3)), d=mn(e.pillAt)-mn(pillTime());
+      x=L.pillDone(e.pillAt)+' · '+(d<=60?L.onTime:L.late(Math.floor(d/60)+' h'+(d%60?' '+d%60+' min':'')));
+    }
+    h+=`<p class="pill-ok">\u2713 ${x}</p>`+(run>1?`<p class="note" style="margin-top:4px">${L.streak(run)}</p>`:'')+
+      (ro?'':`<button class="btn ghost" id="pillUndo" style="margin-top:12px">${L.pillUndo}</button>`);
+  }else{
+    h+=(ro?`<p class="note">${L.pillNot}</p>`:`<button class="btn" id="pillToday">${L.pillBtn}</button>`)+
+      `<p class="note" style="margin-top:8px">${L.pillUsual} ${pillTime()}${run>1?' · '+L.streak(run):''}</p>`;
+    const yk=toKey(T-1);
+    if(!has(T-1,'pill')&&Object.keys(S.days).some(k=>k<yk&&S.days[k].sy&&S.days[k].sy.includes('pill'))) h+=`<div class="warn">${L.pillMiss}</div>`;
+  }
+  return h+`<p class="note" style="margin-top:10px">${L.pillColors}</p></section>`;
+}
+function remUI(L){
+  if(R) return `<p class="note">${L.remActive(okT(R.time)?R.time:pillTime())}</p><div class="stack"><button class="btn ghost" id="remTest">${L.remTestB}</button><button class="btn danger" id="remOff">${L.remOffB}</button></div>`;
+  return pushOk()?`<p class="note">${L.remIntro}</p><button class="btn ghost" id="remOn">${L.remOnB}</button>`:`<p class="note">${L.remNeed}</p>`;
 }
 
 function stats(L){
@@ -495,6 +559,7 @@ function daySheet(){
     ${fut?`<p class="note" style="margin-top:8px">${L.future}</p>`:`
     <h4>${L.symptoms}</h4><div class="chips">${chips(SY,L.sy)}</div>
     <h4>${L.sex}</h4><div class="chips">${chips(SX,L.sx)}</div>
+    <h4>${L.contra}</h4><div class="chips">${chips(SP,L.sp)}</div>${e.sy&&e.sy.includes('pda')?`<p class="note" style="margin-top:8px">${L.pdaNote}</p>`:''}
     <h4>${L.temp}</h4>
     <input type="text" id="tempField" inputmode="decimal" autocomplete="off" placeholder="${L.tempPh}" value="${e.temp?String(e.temp.toFixed(2)).replace('.',','):''}">
     <p class="note" style="margin-top:6px">${L.tempHint}</p>
@@ -511,6 +576,9 @@ function setSheet(){
     <label class="row">${L.defPeriod}<input type="number" id="setPeriod" inputmode="numeric" min="2" max="10" value="${S.set.period}" ${ro}></label>
     <p class="note">${L.defHint}</p>
     <label class="row">${L.lang}<select id="setLang"><option value="es"${S.set.lang==='es'?' selected':''}>Español</option><option value="fr"${S.set.lang==='fr'?' selected':''}>Français</option></select></label>
+    <h4>${L.pillT}</h4>
+    <label class="row">${L.pillOnL}<input type="checkbox" id="pillOn" ${S.set.pillOn?'checked':''} ${ro} style="width:24px;height:24px;min-height:24px"></label>
+    ${S.set.pillOn?`<label class="row">${L.pillTimeL}<input type="time" id="pillTime" value="${pillTime()}" ${ro} style="width:130px"></label>${ro?'':remUI(L)}`:''}
     <h4>${L.sync}</h4>
     ${Y?`<div style="display:flex;gap:8px"><input type="text" readonly value="${Y.code}" style="font-family:ui-monospace,monospace;font-size:14px;text-align:center"><button class="btn ghost" id="syncCopy" style="width:auto;min-height:46px">${L.copy}</button></div>
       <p class="note" style="margin-top:8px">${L.syCodeHint}</p>
@@ -578,7 +646,7 @@ async function push(){
   try{
     setSync('busy');
     const k=await getKeys(), iv=crypto.getRandomValues(new Uint8Array(12));
-    const plain=new TextEncoder().encode(JSON.stringify({days:S.days,set:{cycle:S.set.cycle,period:S.set.period}}));
+    const plain=new TextEncoder().encode(JSON.stringify({days:S.days,set:{cycle:S.set.cycle,period:S.set.period,pillOn:!!S.set.pillOn,pillTime:pillTime()}}));
     const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k.key,plain));
     if(!S.rev){S.rev=Date.now();store();}
     const r=await fetch(SYNC_URL+k.id,{method:'PUT',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({rev:S.rev,iv:toB64(iv),ct:toB64(ct)})});
@@ -599,7 +667,7 @@ async function pull(force){
     if(force||(Y.ro&&j.rev!==mine)||j.rev>mine){
       const pt=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:fromB64(j.iv)},k.key,fromB64(j.ct))));
       S.days=pt.days||{};
-      if(pt.set){S.set.cycle=clamp(Number(pt.set.cycle)||28,20,45);S.set.period=clamp(Number(pt.set.period)||5,2,10);}
+      if(pt.set){S.set.cycle=clamp(Number(pt.set.cycle)||28,20,45);S.set.period=clamp(Number(pt.set.period)||5,2,10);S.set.pillOn=!!pt.set.pillOn;if(okT(pt.set.pillTime))S.set.pillTime=pt.set.pillTime;}
       S.rev=j.rev; store();
       if(openDay==null) render();
     }else if(j.rev<mine){ await push(); return 'ok'; }
@@ -624,11 +692,57 @@ document.addEventListener('visibilitychange',()=>{
   else pull();
 });
 
+/* ---------- Rappel de pilule (notification sans contenu : le serveur ne connaît que l'heure choisie) ---------- */
+const PUSH_URL='https://control-bb-sync.jaemeson-dieu.workers.dev/push/';
+const VAPID='BJaAxTt3nvZeTmzPHqfuOsWP4-gUY4DWsntcKTonvEmBi6ri232eKSuPi3b_CqGeU0OOsSLmM9wuoVgZcVI_a30';
+const RK='cbb-rem';
+let R=null; try{R=JSON.parse(localStorage.getItem(RK)||'null');}catch(e){}   // {endpoint, time, done}
+const saveR=()=>{try{R?localStorage.setItem(RK,JSON.stringify(R)):localStorage.removeItem(RK);}catch(e){}};
+const pushOk=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&location.protocol.startsWith('http');
+const postP=(p,b)=>fetch(PUSH_URL+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
+const doneKey=()=>has(todayNum(),'pill')?toKey(todayNum()):'';
+async function remOn(){
+  const L=t();
+  if(!pushOk()) return alert(L.remNeed);
+  try{
+    if(await Notification.requestPermission()!=='granted') return alert(L.remDenied);
+    const reg=await navigator.serviceWorker.ready;
+    const sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(atob(VAPID.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))});
+    const done=doneKey();
+    const r=await postP('sub',{endpoint:sub.endpoint,time:pillTime(),tz:Intl.DateTimeFormat().resolvedOptions().timeZone,done});
+    if(!r.ok) throw 0;
+    R={endpoint:sub.endpoint,time:pillTime(),done}; saveR();
+  }catch(e){alert(L.remErr);}
+  if($('#setWrap').classList.contains('open')) setSheet();
+}
+async function remOff(){
+  const ep=R&&R.endpoint; R=null; saveR();
+  if($('#setWrap').classList.contains('open')) setSheet();
+  try{
+    if(ep) postP('unsub',{endpoint:ep}).catch(()=>{});
+    if(pushOk()){const reg=await navigator.serviceWorker.ready, x=await reg.pushManager.getSubscription(); if(x) await x.unsubscribe();}
+  }catch(e){}
+}
+function reportPill(){
+  if(!R) return;
+  const k=toKey(todayNum()), cur=doneKey();
+  if((R.done===k?k:'')===cur) return;
+  postP('done',{endpoint:R.endpoint,date:cur}).then(r=>{if(r.ok&&R){R.done=cur;saveR();}}).catch(()=>{});
+}
+
 /* ---------- Événements ---------- */
 document.addEventListener('click',ev=>{
   const el=ev.target.closest('button,[data-close]'); if(!el) return;
   if(el.hasAttribute('data-close')) return closeAll();
-  if(Y&&Y.ro&&(el.dataset.flow!==undefined||el.dataset.sy||el.dataset.test||el.dataset.delper||['pastAdd','startBtn','eraseBtn','importBtn'].includes(el.id))) return alert(t().roMsg);
+  if(Y&&Y.ro&&(el.dataset.flow!==undefined||el.dataset.sy||el.dataset.test||el.dataset.delper||['pastAdd','startBtn','eraseBtn','importBtn','pillToday','pillUndo'].includes(el.id))) return alert(t().roMsg);
+  if(el.id==='pillToday'){ const e=entry(M.T,true); e.sy=e.sy||[]; if(!e.sy.includes('pill')) e.sy.push('pill'); e.pillAt=hhmm(); save(); return render(); }
+  if(el.id==='pillUndo'){
+    if(!confirm(t().pillUndoQ)) return;
+    const e=entry(M.T,true); e.sy=(e.sy||[]).filter(x=>x!=='pill'); delete e.pillAt; tidy(M.T); save(); return render();
+  }
+  if(el.id==='remOn') return remOn();
+  if(el.id==='remOff') return remOff();
+  if(el.id==='remTest') return postP('test',{endpoint:R.endpoint}).then(r=>alert(r.ok?t().remSent:t().remErr)).catch(()=>alert(t().remErr));
   if(el.id==='syncNew') return syncNew();
   if(el.id==='syncJoin') return syncJoin();
   if(el.id==='syncNow') return pull().then(()=>setSync(syncState));
@@ -651,6 +765,7 @@ document.addEventListener('click',ev=>{
   if(el.dataset.sy&&openDay!=null){
     keepNote(); const e=entry(openDay,true); e.sy=e.sy||[];
     const i=e.sy.indexOf(el.dataset.sy); i<0?e.sy.push(el.dataset.sy):e.sy.splice(i,1);
+    if(el.dataset.sy==='pill'){ if(i<0&&openDay===M.T) e.pillAt=hhmm(); else delete e.pillAt; }
     tidy(openDay); save(); return daySheet();
   }
   if(el.id==='startBtn'){
@@ -695,6 +810,11 @@ document.addEventListener('change',ev=>{
   const el=ev.target;
   if(el.id==='setCycle'){S.set.cycle=clamp(Math.round(Number(el.value))||28,20,45);el.value=S.set.cycle;save();}
   if(el.id==='setPeriod'){S.set.period=clamp(Math.round(Number(el.value))||5,2,10);el.value=S.set.period;save();}
+  if(el.id==='pillOn'){S.set.pillOn=el.checked;save();if(!el.checked&&R)remOff();setSheet();}
+  if(el.id==='pillTime'&&okT(el.value)){
+    S.set.pillTime=el.value;save();
+    if(R) postP('sub',{endpoint:R.endpoint,time:el.value,tz:Intl.DateTimeFormat().resolvedOptions().timeZone,done:doneKey()}).then(r=>{if(r.ok&&R){R.time=el.value;saveR();if($('#pillTime'))setSheet();}}).catch(()=>{});
+  }
   if(el.id==='syncRo'&&Y){Y.ro=el.checked;saveY();setSheet();render();}
   if(el.id==='setLang'){S.set.lang=el.value;save();setSheet();render();}
   if(el.id==='importFile'&&el.files[0]){
@@ -707,13 +827,15 @@ document.addEventListener('change',ev=>{
         for(const k in o.days){
           if(!/^\d{4}-\d{2}-\d{2}$/.test(k)) continue;
           const e=o.days[k];
-          clean.days[k]={flow:clamp(Number(e.flow)||0,0,3),sy:Array.isArray(e.sy)?e.sy.filter(x=>SY.includes(x)||SX.includes(x)):[],note:String(e.note||'').slice(0,2000)};
+          clean.days[k]={flow:clamp(Number(e.flow)||0,0,3),sy:Array.isArray(e.sy)?e.sy.filter(x=>SY.includes(x)||SX.includes(x)||SP.includes(x)):[],note:String(e.note||'').slice(0,2000)};
+          if(okT(e.pillAt)&&clean.days[k].sy.includes('pill')) clean.days[k].pillAt=e.pillAt;
           if(Number(e.temp)>=34&&Number(e.temp)<=42) clean.days[k].temp=Math.round(Number(e.temp)*100)/100;
           if(e.test&&typeof e.test==='object'){const tt={};TN.forEach(x=>{if(TR.includes(e.test[x]))tt[x]=e.test[x];});if(Object.keys(tt).length)clean.days[k].test=tt;}
         }
         clean.set.cycle=clamp(Number(o.set.cycle)||28,20,45);
         clean.set.period=clamp(Number(o.set.period)||5,2,10);
         clean.set.lang=TXT[o.set.lang]?o.set.lang:'es';
+        clean.set.pillOn=!!o.set.pillOn; if(okT(o.set.pillTime)) clean.set.pillTime=o.set.pillTime;
         S=clean; save(); alert(t().importOk); closeAll();
       }catch(e){alert(t().importKo);}
       el.value='';
@@ -725,6 +847,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll();});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&openDay==null&&!$('#setWrap').classList.contains('open'))render();});
 render();
 if(Y) pull();
+if(R&&pushOk()) navigator.serviceWorker.ready.then(g=>g.pushManager.getSubscription()).then(x=>{if(!x||x.endpoint!==R.endpoint){R=null;saveR();}else reportPill();}).catch(()=>{});
 if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{});
 </script>
